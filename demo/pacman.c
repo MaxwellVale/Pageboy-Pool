@@ -106,7 +106,7 @@ void scene_setup(scene_t *scene) {
     }
 }
 
-int collision(body_t *b1, body_t *b2) {
+int pacman_collision(body_t *b1, body_t *b2) {
     list_t *pacman = body_get_shape(b1);
     vector_t pellet_centroid = body_get_centroid(b2);
 
@@ -136,7 +136,7 @@ void update_pos(scene_t *scene) {
     // update pellets
     for (size_t i = 1; i < scene_bodies(scene); i++) {
         body_t *pellet = scene_get_body(scene, i);
-        if (collision(pacman, pellet) == 1) {
+        if (pacman_collision(pacman, pellet) == 1) {
             scene_remove_body(scene, i);
             i--;
         }

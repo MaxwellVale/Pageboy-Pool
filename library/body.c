@@ -120,6 +120,7 @@ void body_add_impulse(body_t *body, vector_t impulse) {
 }
 
 void body_tick(body_t *body, double dt) {
+    vector_t ave_vel = body->velocity;
     if (body->mass != DBL_MAX) {
         vector_t old_vel = body->velocity;
         vector_t vel_change = vec_multiply(1 / body->mass, body->impulse);
@@ -129,9 +130,9 @@ void body_tick(body_t *body, double dt) {
         body->velocity = vec_add(body->velocity, vel_change);
 
         double avg = 1.0 / (double)2;
-        vector_t ave_vel = vec_multiply(avg, vec_add(old_vel, body->velocity));
-        body_translate(body, vec_multiply(dt, ave_vel));
+        ave_vel = vec_multiply(avg, vec_add(old_vel, body->velocity));
     }
+    body_translate(body, vec_multiply(dt, ave_vel));
     body->force = (vector_t){0, 0};
     body->impulse = (vector_t){0, 0};
 }

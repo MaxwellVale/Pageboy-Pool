@@ -115,4 +115,6 @@ void create_physics_collision(
     body_t *body2
 );
 
+void create_physics_collision_with_removal(scene_t *scene, double elasticity, body_t *body1, body_t *body2, list_t *bodies, double scale);
+
 #endif // #ifndef __FORCES_H__

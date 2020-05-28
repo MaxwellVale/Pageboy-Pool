@@ -16,7 +16,7 @@ LIB_MATH = -lm
 LIBS = $(LIB_MATH) -lSDL2 -lSDL2_gfx
 
 # List of demo programs
-DEMOS = bounce gravity pacman nbodies damping spaceinvaders
+DEMOS = bounce gravity pacman nbodies damping spaceinvaders breakout pegs
 # List of C files in "libraries" that we provide
 STAFF_LIBS = test_util sdl_wrapper
 # List of C files in "libraries" that you will write
@@ -59,8 +59,8 @@ out/%.o: library/%.c # source file may be found in "library"
 	$(CC) -c $(CFLAGS) $^ -o $@
 out/%.o: tests/%.c # or "tests"
 	$(CC) -c $(CFLAGS) $^ -o $@
-out/%.o: tests/student/%.c # or "tests"
-	$(CC) -c $(CFLAGS) $^ -o $@
+# out/%.o: tests/student/%.c # or "tests"
+# 	$(CC) -c $(CFLAGS) $^ -o $@
 
 out/demo-%.o: demo/%.c # or "demo"; in this case, add "demo-" to the .o filename
 	$(CC) -c $(CFLAGS) $^ -o $@
@@ -79,8 +79,8 @@ bin/test_suite_%: out/test_suite_%.o out/test_util.o $(STUDENT_OBJS)
 
 # Builds your test suite executable from your test .o file and the library
 # files. Once again we don't link SDL, so your test cannot use SDL either.
-bin/student_tests: out/student_tests.o out/test_util.o $(STUDENT_OBJS)
-	$(CC) $(CFLAGS) $(LIB_MATH) $^ -o $@
+# bin/student_tests: out/student_tests.o out/test_util.o $(STUDENT_OBJS)
+# 	$(CC) $(CFLAGS) $(LIB_MATH) $^ -o $@
 
 bin/%_tests: out/%_tests.o out/test_util.o $(STUDENT_OBJS)
 	$(CC) $(CFLAGS) $(LIB_MATH) $^ -o $@
@@ -102,7 +102,7 @@ test: $(TEST_BINS)
 # "rm" deletes the files; "-f" means "succeed even if no files were removed".
 # Note that this target has no sources, which is perfectly valid.
 clean:
-	rm -f out/* bin/*.o
+	rm -f out/* bin/*
 
 # This special rule tells Make that "all", "clean", and "test" are rules
 # that don't build a file.
