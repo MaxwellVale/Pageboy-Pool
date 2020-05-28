@@ -236,3 +236,30 @@ void create_physics_collision_with_removal(scene_t *scene, double elasticity, bo
     cv->scale = scale;
     create_collision(scene, body1, body2, (collision_handler_t)physics_collision, cv, (free_func_t)collision_values_free);
 }
+
+void ideal_friction(void *aux)
+{
+    force_bodies_t *fb = aux;
+    double mug = fb->force_const;
+    body_t *body = list_get(fb->bodies, 0);
+    double mass = body_get_mass(body);
+    vector_t friction = vec_multiply(mass * mug, body_get_velocity(body));
+    body_add_force(body, vec_negate(friction)); //friction acts opposite to the direction of motion
+}
+
+// NEED TO INCLUDE THE CUTOFF VELOCITY THING SOMEHOW -> this should probably be added to the body tick function
+
+void create_ideal_friction(scene_t *scene, double mug, body_t *body)
+{
+    force_bodies_t *fb = malloc(sizeof(force_bodies_t));
+    assert(fb != NULL); // malloc worked!
+    fb->force_const = mug;
+    list_t *bodies = list_init(1, NULL);
+    list_add(bodies, body);
+    fb->bodies = bodies;
+    fb->handler = NULL;
+    fb->aux = NULL;
+    fb->freer = NULL;
+    fb->collided = 0;
+    scene_add_bodies_force_creator(scene, (force_creator_t)ideal_friction, fb, bodies, (free_func_t)force_bodies_free);
+}

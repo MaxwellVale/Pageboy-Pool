@@ -117,4 +117,19 @@ void create_physics_collision(
 
 void create_physics_collision_with_removal(scene_t *scene, double elasticity, body_t *body1, body_t *body2, list_t *bodies, double scale);
 
+/**
+ * Adds a force creator that creates a frictional force between the body and
+ * whatever surface it's on. This computes the frictional force that will be 
+ * applied to the body after each tick. The force acts opposite the body's 
+ * direction of motion. The frictional force is proportional to the mass of the 
+ * body. 
+ * 
+ * @param scene the scene containing the bodies
+ * @param mug the coefficient of friction (mu) multiplied with the acceleration
+ * due to gravity (g) to get a proportionality constant (mug) for the frictional 
+ * force 
+ * @param body the body that the frictional force is acting upon
+ */
+void create_ideal_friction(scene_t *scene, double mug, body_t *body);
+
 #endif // #ifndef __FORCES_H__
