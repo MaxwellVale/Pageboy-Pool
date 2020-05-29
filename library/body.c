@@ -72,6 +72,10 @@ vector_t body_get_velocity(body_t *body) {
     return body->velocity;
 }
 
+double body_get_angle(body_t *body) {
+    return body->angle;
+}
+
 double body_get_mass(body_t *body) {
     return body->mass;
 }

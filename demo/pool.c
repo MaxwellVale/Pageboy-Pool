@@ -10,6 +10,7 @@
 #include "sdl_wrapper.h"
 #include "collision.h"
 #include "mouse.h"
+#include "cue.h"
 
 const int MIN_Y = 0;
 const int MIN_X = 0;
@@ -22,8 +23,8 @@ const int BOX_WIDTH = (MAX_Y - OBJ_SPACING*(NUM_COLS+1)) / NUM_COLS;
 const int BOX_HEIGHT = BOX_WIDTH / 3;
 const int BALL_RADIUS = BOX_HEIGHT / 2;
 const int BALL_VERTICES = 1000;
-const int CUE_WIDTH = 10;
-const int CUE_HEIGHT = 300;
+const int CUE_WIDTH = 300;
+const int CUE_HEIGHT = 10;
 const int CUE_MASS = 171;
 const int BOX_VERTICES = 4;
 const double BOX_MASS = INFINITY;
@@ -58,32 +59,6 @@ enum gamestate {
     GAME_OVER = 4
 };
 
-list_t *generate_box_points(vector_t dimensions) {
-    double width = dimensions.x;
-    double height = dimensions.y;
-    list_t *points = list_init(BOX_VERTICES, (free_func_t)free);
-    vector_t *v1 = malloc(sizeof(vector_t));
-    assert (v1 != 0);
-    v1[0] = (vector_t){0.5*width, 0.5*height};
-    list_add(points, v1);
-
-    vector_t *v2 = malloc(sizeof(vector_t));
-    assert (v2 != 0);
-    v2[0] = (vector_t){-0.5*width, 0.5*height};
-    list_add(points, v2);
-
-    vector_t *v3 = malloc(sizeof(vector_t));
-    assert (v3 != 0);
-    v3[0] = (vector_t){-0.5*width, -0.5*height};
-    list_add(points, v3);
-
-    vector_t *v4 = malloc(sizeof(vector_t));
-    assert (v4 != 0);
-    v4[0] = (vector_t){0.5*width, -0.5*height};
-    list_add(points, v4);
-    return points;
-}
-
 void scene_add_wall(scene_t *scene, vector_t coords[]) {
     int elements = (sizeof(coords) / sizeof(coords[0]));
     list_t *points = list_init(elements, (free_func_t) free);
@@ -105,7 +80,7 @@ void scene_add_ball_collisions(scene_t *scene, list_t *balls) {
             create_physics_collision(scene, WALL_ELASTICITY, curr_body, wall);
         }
         for (int l = 4; j < BALL_INDEX; j++) {
-            //edit 
+            //edit
             body_t *pocket = scene_get_body(scene, l);
             create_physics_collision(scene, WALL_ELASTICITY, curr_body, pocket);
         }
@@ -190,12 +165,9 @@ void scene_add_pockets(scene_t *scene) {
 }
 
 void scene_add_cue(scene_t *scene, rgb_color_t col) {
-    body_t *cue_ball = scene_get_body(scene, BALL_INDEX);
-    list_t *points = generate_box_points((vector_t){CUE_WIDTH, CUE_HEIGHT});
-    body_t *box = body_init(points, CUE_MASS, col);
     vector_t coords = vec_subtract(body_get_centroid(cue_ball), vector_t{BALL_RADIUS*2 + .5*CUE_HEIGHT, 0});
-    body_set_centroid(box, coords);
-    scene_add_body(scene, box);
+    cue_t *cue = cue_init(coord);
+    scene_add_body(scene, cue_get_body(cue));
 
 
     size_t cue_index = scene_bodies(scene)-1;
