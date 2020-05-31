@@ -8,20 +8,19 @@ typedef struct cue {
     body_t *cue_body;
     double width;
     double height;
-    char *image;
 } cue_t
 
 body_t *cue_init(vector_t centroid) {
     list_t *shape = cue_generate_points(vector_t{CUE_HEIGHT, CUE_WIDTH});
     rgb_color_t color = {0.0, 0.0, 0.0};
-    body_t *body = body_init(shape, CUE_MASS, color);
+    char *info = "../assets/cue.png";
+    body_t *body = body_init(shape, CUE_MASS, color, info, (free_func_t)free);
     body_set_centroid(body, centroid);
     cue_t *cue = malloc(sizeof(cue_t));
     assert(cue != NULL);
     cue->cue_body = body;
     cue->width = CUE_WIDTH;
     cue->height = CUE_HEIGHT;
-    cue->image = NULL;
 }
 
 list_t *cue_generate_points(vector_t dimensions) {

@@ -2,17 +2,14 @@
 #include <assert.h>
 #include <stdlib.h>
 #include "forces.h"
+#include "player.h"
+#include "ball.h"
 #include "sdl_wrapper.h"
 
 const int BODIES = 50;
 const int FORCE_CREATORS = 5;
-enum gamestate {
-    MENU = 0,
-    PLACING = 1,
-    FIRING = 2,
-    SETTLING = 3,
-    GAME_OVER = 4
-};
+const int BALLS = 16;
+
 
 //struct to hold a force, its argument pointer, freer, and list of bodies
 typedef struct force_struct {
@@ -26,6 +23,9 @@ typedef struct scene {
     list_t *bodies;
     list_t *forces;
     int state;
+    list_t *balls;
+    list_t *players;
+    int turn;
 } scene_t;
 
 
@@ -37,6 +37,9 @@ scene_t *scene_init(void) {
     sc->bodies = list_init(BODIES, (free_func_t)body_free);
     sc->forces = list_init(FORCE_CREATORS, (free_func_t)force_struct_free);
     sc->state = 1;
+    sc->balls = list_init(BALLS, (free_func_t)ball_free);
+    sc->players = list_init(PLAYERS, (free_func_t)player_free);
+    sc->turn = 0;
     return sc;
 }
 
@@ -50,9 +53,35 @@ int scene_set_state(scene_t *scene, int st) {
     return game_state;
 }
 
+int scene_get_turn(scene_t *scene) {
+    return scene->turn;
+}
+
+list_t *scene_get_players(scene_t *scene) {
+    return scene->players;
+}
+
+void scene_add_player(scene_t *scene, player_t *player) {
+    return list_add(scene->players, player);
+}
+
+player_t *scene_get_player(scene_t *scene, int index) {
+    return list_get(scene, index);
+}
+
+void scene_switch_turn (scene_t *scene) {
+    scene->turn = (scene->turn + 1) % list_size(scene->players);
+}
+
+list_t *scene_get_balls (scene_t *scene) {
+    return scene->balls;
+}
+
 void scene_free(scene_t *scene) {
     list_free(scene->bodies);
     list_free(scene->forces);
+    list_free(scene->balls);
+    list_free(scene->players);
     free(scene);
 }
 
@@ -103,6 +132,9 @@ void scene_add_bodies_force_creator(scene_t *scene, force_creator_t forcer, void
 }
 
 
+void scene_add_ball_list(scene_t *scene) {
+    scene->balls
+}
 
 void scene_tick(scene_t *scene, double dt) {
     //apply all forces in the scene

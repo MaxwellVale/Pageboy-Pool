@@ -12,7 +12,6 @@ const double BALL_MASS = 171; //in grams
 typedef struct ball {
     body_t *body;
     int num;
-    char *image;
     int solid;
     //int color; maybe for colors game mode
 } ball_t;
@@ -21,13 +20,17 @@ body_t *ball_init(int number, vector_t centroid) {
     //use other constructer with no info or info_freer
     list_t *shape = make_ball_shape(RADIUS);
     rgb_color_t color = {0.0, 0.0, 0.0};
-    body_t *body = body_init(shape, BALL_MASS, color);
+    char num_str[(int)((ceil(log10(number))+1)*sizeof(char))];
+    sprintf(num_str, "%d", number);
+    char *info = "../assets/ball";
+    strcat(info, num_str);
+    strcat(info, ".png");
+    body_t *body = body_init_with_info(shape, BALL_MASS, color, info, (free_func_t)free);
     body_set_centroid(body, centroid);
     ball_t *ball = malloc(sizeof(ball_t));
     assert(ball != NULL);
     ball->body = body;
     ball->num = number;
-    ball->image = NULL;
     if (number <= 8) {
         ball->solid = 1;
     }
@@ -68,7 +71,6 @@ void ball_add_body (ball_t *ball, vector_t centroid) {
 
 void ball_free(ball_t *ball) {
     body_free(ball->body);
-    free(image);
     free(ball);
 }
 

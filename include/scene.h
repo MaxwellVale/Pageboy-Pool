@@ -3,6 +3,15 @@
 
 #include "body.h"
 #include "list.h"
+#include "player.h"
+
+enum gamestate {
+    MENU = 0,
+    PLACING = 1,
+    FIRING = 2,
+    SETTLING = 3,
+    GAME_OVER = 4
+};
 
 /**
  * A collection of bodies and force creators.
@@ -30,6 +39,18 @@ scene_t *scene_init(void);
 int scene_get_state(scene_t *scene);
 
 int scene_set_state(scene_t *scene, int st);
+
+int scene_get_turn(scene_t *scene);
+
+list_t *scene_get_players(scene_t *scene);
+
+void scene_add_player(scene_t *scene, player_t *player);
+
+player_t *scene_get_player(scene_t *scene, int index);
+
+void scene_switch_turn (scene_t *scene);
+
+list_t *scene_get_balls (scene_t *scene);
 
 /**
  * Releases memory allocated for a given scene
