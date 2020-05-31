@@ -2,6 +2,7 @@
 #define __BALL_H__
 
 #include <stdbool.h>
+#include "ball.h"
 #include "list.h"
 
 typedef struct player player_t;

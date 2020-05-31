@@ -8,7 +8,7 @@
 const double DISTANCE = 5;
 const double VEL_SCALAR = 220;
 
-void mouse_handle_firing(key_event_type_t type, body *cue, ball *cueball) {
+void mouse_handle_firing(key_event_type_t type, body_t *cue, ball_t *cueball) {
     // if mouse moving, rotate cue appropriately
     if (type == SDL_MOUSEMOTION) {
         //Get mouse position
@@ -83,7 +83,7 @@ bool mouse_handle_button(type, list_t *box) {
     return false;
 }
 
-void mouse_handle_menu (type, list_t *box1, list_t *box2) {
+void mouse_handle_menu (key_event_type_t type, list_t *box1, list_t *box2) {
     if (mouse_handle_button(type, box1)) {
         //go to game state singleplayer
     }

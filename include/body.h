@@ -76,7 +76,7 @@ vector_t body_get_centroid(body_t *body);
  */
 vector_t body_get_velocity(body_t *body);
 
-double body_get_angle(body_t *body) 
+double body_get_angle(body_t *body);
 
 /**
  * Gets the mass of a body.

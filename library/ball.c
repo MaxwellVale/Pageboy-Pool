@@ -58,7 +58,7 @@ double ball_get_radius(ball_t *ball) {
     return RADIUS;
 }
 
-body_t *ball_get_body (body_t *body) {
+body_t *ball_get_body (ball_t *body) {
     return ball->body;
 }
 

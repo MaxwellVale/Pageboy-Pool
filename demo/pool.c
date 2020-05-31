@@ -11,6 +11,7 @@
 #include "collision.h"
 #include "mouse.h"
 #include "cue.h"
+#include "color.h"
 
 const int MIN_Y = 0;
 const int MIN_X = 0;
@@ -54,35 +55,28 @@ const vector_t PLAYER_2_INFO_BUBBLE[] = {{29, 212}, {44, 227}, {227, 227}, {242,
 const vector_t PLAYER_1_BALL_RACK = {50, 325};
 const vector_t PLAYER_2_BALL_RACK = {50, 118};
 const int BALL_RACK_SPACING = 3;
-enum gamestate {
-    MENU = 0,
-    PLACING = 1,
-    FIRING = 2,
-    SETTLING = 3,
-    GAME_OVER = 4
-};
 
 void scene_add_wall(scene_t *scene, vector_t coords[]) {
     int elements = (sizeof(coords) / sizeof(coords[0]));
     list_t *points = list_init(elements, (free_func_t) free);
     for (size_t i = 0; i < elements; i++) {
         vector_t *vec = malloc(sizeof(vector_t));
-        vector_t[0] = coords[i];
+        vec[0] = coords[i];
         list_add(points, vec);
     }
-    body_t *wall = body_init(points, DBL_MAX, rgb_color_t {0,0,0});
+    body_t *wall = body_init(points, DBL_MAX, (rgb_color_t) {0,0,0});
     scene_add_body(scene, wall);
 }
 
 void scene_add_ball_collisions(scene_t *scene, list_t *balls) {
     for (int i = 0; i < list_size(balls); i++) {
         body_t *curr_body = ball_get_body(list_get(balls, i));
-        create_ideal_friction(scene, FRICTION_CONST, body);
+        create_ideal_friction(scene, FRICTION_CONST, curr_body);
         for (int j = 0; j < 4; j++) {
             body_t *wall = scene_get_body(scene, j);
             create_physics_collision(scene, WALL_ELASTICITY, curr_body, wall);
         }
-        for (int l = 4; j < BALL_INDEX; j++) {
+        for (int l = 4; l < BALL_INDEX; l++) {
             // either use physics collision with removal or make a new physics collision to translate the pocketed ball
             body_t *pocket = scene_get_body(scene, l);
             if (i == 0) {

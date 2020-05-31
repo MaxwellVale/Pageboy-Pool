@@ -7,7 +7,7 @@ CC = clang
 # -fno-omit-frame-pointer allows stack traces to be generated
 #   (take CS 24 for a full explanation)
 # -fsanitize=address enables asan
-CFLAGS = -Iinclude -Wall -g -fno-omit-frame-pointer -fsanitize=address
+CFLAGS = -Iinclude -Wall -g -fno-omit-frame-pointer -fsanitize=address -Wsizeof-array-argument
 # Compiler flag that links the program with the math library
 LIB_MATH = -lm
 # Compiler flags that link the program with the math and SDL libraries.
@@ -16,13 +16,13 @@ LIB_MATH = -lm
 LIBS = $(LIB_MATH) -lSDL2 -lSDL2_gfx
 
 # List of demo programs
-DEMOS = bounce gravity pacman nbodies damping spaceinvaders breakout pegs
+DEMOS = pool
 # List of C files in "libraries" that we provide
 STAFF_LIBS = test_util sdl_wrapper
 # List of C files in "libraries" that you will write
 STUDENT_LIBS = vector list \
 	collision body scene \
-	polygon forces star
+	polygon forces star ball cue player mouse
 
 STUDENT_TESTS = $(subst .c,, $(subst tests/student/,,$(wildcard tests/student/*.c)))
 
@@ -32,12 +32,12 @@ STUDENT_TESTS = $(subst .c,, $(subst tests/student/,,$(wildcard tests/student/*.
 # and ".o" to the end of each value in STUDENT_LIBS.
 STUDENT_OBJS = $(addprefix out/,$(STUDENT_LIBS:=.o))
 # List of test suite executables, e.g. "bin/test_suite_vector"
-TEST_BINS = $(addprefix bin/test_suite_,$(STUDENT_LIBS)) $(addprefix bin/,$(STUDENT_TESTS))
+#TEST_BINS = $(addprefix bin/test_suite_,$(STUDENT_LIBS)) $(addprefix bin/,$(STUDENT_TESTS))
 
 # List of demo executables, i.e. "bin/bounce".
 DEMO_BINS = $(addprefix bin/,$(DEMOS))
 # All executables (the concatenation of TEST_BINS and DEMO_BINS)
-BINS = $(TEST_BINS) $(DEMO_BINS)
+BINS = $(DEMO_BINS)
 
 # The first Make rule. It is relatively simple:
 # "To build 'all', make sure all files in BINS are up to date."
@@ -57,8 +57,8 @@ all: $(BINS)
 # to compile the source C file into the target .o file.
 out/%.o: library/%.c # source file may be found in "library"
 	$(CC) -c $(CFLAGS) $^ -o $@
-out/%.o: tests/%.c # or "tests"
-	$(CC) -c $(CFLAGS) $^ -o $@
+# out/%.o: tests/%.c # or "tests"
+# 	$(CC) -c $(CFLAGS) $^ -o $@
 # out/%.o: tests/student/%.c # or "tests"
 # 	$(CC) -c $(CFLAGS) $^ -o $@
 
@@ -74,16 +74,16 @@ bin/%: out/demo-%.o out/sdl_wrapper.o $(STUDENT_OBJS)
 # Builds the test suite executables from the corresponding test .o file
 # and the library .o files. The only difference from the demo build command
 # is that it doesn't link the SDL libraries.
-bin/test_suite_%: out/test_suite_%.o out/test_util.o $(STUDENT_OBJS)
-	$(CC) $(CFLAGS) $(LIB_MATH) $^ -o $@
+# bin/test_suite_%: out/test_suite_%.o out/test_util.o $(STUDENT_OBJS)
+# 	$(CC) $(CFLAGS) $(LIB_MATH) $^ -o $@
 
 # Builds your test suite executable from your test .o file and the library
 # files. Once again we don't link SDL, so your test cannot use SDL either.
 # bin/student_tests: out/student_tests.o out/test_util.o $(STUDENT_OBJS)
 # 	$(CC) $(CFLAGS) $(LIB_MATH) $^ -o $@
 
-bin/%_tests: out/%_tests.o out/test_util.o $(STUDENT_OBJS)
-	$(CC) $(CFLAGS) $(LIB_MATH) $^ -o $@
+# bin/%_tests: out/%_tests.o out/test_util.o $(STUDENT_OBJS)
+# 	$(CC) $(CFLAGS) $(LIB_MATH) $^ -o $@
 
 
 # Runs the tests. "$(TEST_BINS)" requires the test executables to be up to date.
@@ -94,8 +94,8 @@ bin/%_tests: out/%_tests.o out/test_util.o $(STUDENT_OBJS)
 # "$$f" runs the test; "$$" escapes the $ character,
 #   and "$f" tells the shell to substitute the value of the variable f
 # "echo" prints a newline after each test's output, for readability
-test: $(TEST_BINS)
-	set -e; for f in $(TEST_BINS); do $$f; echo; done
+# test: $(TEST_BINS)
+# 	set -e; for f in $(TEST_BINS); do $$f; echo; done
 
 # Removes all compiled files. "out/*" matches all files in the "out" directory
 # and "bin/*" does the same for the "bin" directory.
@@ -106,6 +106,6 @@ clean:
 
 # This special rule tells Make that "all", "clean", and "test" are rules
 # that don't build a file.
-.PHONY: all clean test
+.PHONY: all clean
 # Tells Make not to delete the .o files after the executable is built
 .PRECIOUS: out/%.o out/demo-%.o
