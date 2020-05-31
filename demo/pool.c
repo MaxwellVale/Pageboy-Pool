@@ -51,6 +51,9 @@ const vector_t MENU_BUTTON_1[] = {{267, 230}, {613, 230}, {613, 172}, {267, 172}
 const vector_t MENU_BUTTON_2[] = {{629, 230}, {975, 230}, {975, 172}, {629, 172}};
 const vector_t PLAYER_1_INFO_BUBBLE[] = {{29, 420}, {44, 434}, {227, 434}, {242, 420}, {242, 286}, {227, 271}, {44, 271}, {29, 286}};
 const vector_t PLAYER_2_INFO_BUBBLE[] = {{29, 212}, {44, 227}, {227, 227}, {242, 212}, {242, 79}, {227, 64}, {44, 64}, {29, 79}};
+const vector_t PLAYER_1_BALL_RACK = {50, 325};
+const vector_t PLAYER_2_BALL_RACK = {50, 118};
+const int BALL_RACK_SPACING = 3;
 enum gamestate {
     MENU = 0,
     PLACING = 1,
@@ -80,7 +83,7 @@ void scene_add_ball_collisions(scene_t *scene, list_t *balls) {
             create_physics_collision(scene, WALL_ELASTICITY, curr_body, wall);
         }
         for (int l = 4; j < BALL_INDEX; j++) {
-            //edit
+            // either use physics collision with removal or make a new physics collision to translate the pocketed ball
             body_t *pocket = scene_get_body(scene, l);
             create_physics_collision(scene, WALL_ELASTICITY, curr_body, pocket);
         }
@@ -92,7 +95,7 @@ void scene_add_ball_collisions(scene_t *scene, list_t *balls) {
 }
 
 list_t *scene_add_balls(scene_t *scene, vector_t cue_start, vector_t ball_start) {
-    list_t *balls = list_init(NUM_BALLS, (free_func_t)ball_free);
+    list_t *balls = scene_get_balls(scene);
     list_add(balls, ball_init(0, cue_start));
     double radius = ball_get_radius(list_get(balls, 0));
     vector_t curr = ball_start;
@@ -189,60 +192,102 @@ list_t *populate_scene(scene_t *scene) {
     //ADD 6 boxes for the pockets, rotate the corner boxes
     scene_add_pockets(scene);
     //add player
+    player1 = player_init("solid");
+    player2 = player_init("stripe");
+    scene_add_player(scene, player1);
+    scene_add_player(scene, player2);
     //list_t *points = generate_box_points((vector_t){BOX_WIDTH, BOX_HEIGHT});
     //add ball
     vector_t cue_ball_start_coords = {0,0};
     vector_t ball_start_coords = {0,0};
     list_t *balls = scene_add_balls(scene, cue_ball_start_coords, FIRST_BALL_COORDS);
 
+    scene_add_ball_list(scene, balls);
 
-    scene_add_cue(scene);
+
+    //scene_add_cue(scene);
     //add cue
 
 }
 
-bool update_pos(scene_t *scene) {
-    //return any gameover state
-    body_t *ball = scene_get_body(scene, BALL_INDEX);
-    body_t *player = scene_get_body(scene, PLAYER_INDEX);
-    vector_t centroid = body_get_centroid(player);
-    double d1 = centroid.x - BOX_WIDTH / 2 - MAX_Y / 2;
-    double d2 = 3 * MAX_Y / 2 - (centroid.x + BOX_WIDTH / 2);
-    if (d1 < 0) {
-        body_translate(player, (vector_t) {-1*d1, 0});
-        body_set_velocity(player, (vector_t) {0.0, 0.0});
+
+
+bool balls_moving(list_t *balls) {
+    for (int i = 0; i < NUM_BALLS; i++) {
+        body_t *ball = ball_get_body(list_get(balls, i));
+        if (body_get_velocity(ball) != VEC_ZERO) {
+            return 0;
+        }
     }
-    else if (d2 < 0) {
-        body_translate(player, (vector_t) {d2, 0});
-        body_set_velocity(player, (vector_t) {0.0, 0.0});
-    }
-    //list_t *player_points = body_get_shape(player);
-    //collision_info_t collision_info = find_collision(ball_points, player_points);
-    return (body_get_centroid(ball).y-BALL_RADIUS <= MIN_Y);
+    return 1;
 }
 
-void on_key(char key, key_event_type_t type, double held_time, void *state) {
+void update_game_state(scene_t scene, cue_t *cue, key_event_type_t type) {
+    list_t *balls = scene_get_balls(scene);
     int game_state = ((int*)(state))[0];
-    if (game_state == MENU) {
-        //check if mouse clicks are within boxes of each button, if so go to
-        //appropriate game
+    // menu
+    if (scene_get_state(scene) == 0) {
+
+        scene_set_state(scene, 2);
+    }
+    // firing
+    else if (scene_get_state(scene) == 2) {
+        // add cue again to scene
+        // maybe check if the last ball in the list is the cue?
+        bool moving = balls_moving(balls);
+        if (!moving && (scene_get_bodies(scene, scene_bodies(scene)-1) == list_get(balls, NUM_BALLS-1))) {
+            scene_add_cue(scene, CUE_COLOR);
+        }
+        if (moving) {
+            scene_set_state(scene, 3);
+        }
+    }
+    // settling
+    else if (scene_get_state(scene) == 3) {
+        if (!balls_moving(balls)) {
+            player_t *curr_player = scene_get_current_player(scene);
+            // if foul (hit no balls or hit cue ball)
+            if (player_get_turn_state(curr_player) == 1) {
+                // Player loses turn and opponent is able to place cue
+                player_set_turn_state(curr_player, 0);
+                player_set_turn_state(player, 0);
+                scene_switch_turn(scene);
+                scene_set_state(scene, 1);
+            }
+            // if ball not sunk or sunk other player's ball
+            else if (player_get_turn_state(curr_player) == 0) {
+                scene_switch_turn(scene);
+                scene_set_state(scene, 2);
+            }
+            //eight ball sunk
+            else if (player_get_turn_state(curr_player) == 3) {
+                if (player_get_balls_sunk(curr_player) == 8) {
+                    //player wins
+                }
+                else {
+                    //player loses
+                }
+                scene_set_state(scene, 4);
+            }
+        }
+    }
+    // game over
+    else if (scene_get_state(scene) == 4) {
+        scene_set_state(scene, 0);
+    }
+}
+
+void on_key(char key, key_event_type_t type, double held_time, void *scene) {
+    int game_state = scene_get_state((scene_t *)scene);
+    if (game_state == 0) {
         mouse_handle_menu(type, list_t *box1, list_t *box2);
     }
-    else if (game_state == PLACING) {
-        //move cue ball with mouse, if click is inside kitchen set the ball down
-        //and move to firing state
-        mouse_handle_placing(type, body *cue, ball *cueball);
-        game_state[0] = FIRING;
+    else if (game_state == 1) {
+        mouse_handle_placing(type, scene_get_body(scene, scene_bodies(scene)-1), scene_get_body(scene, 13));
+        scene_set_state((scene_t *)scene, 2);
     }
-    else if (game_state == FIRING) {
-        // add cue again to scene
-        mouse_handle_firing(type, body *cue, ball *cueball);
-    }
-    else if (game_state == SETTLING) {
-
-    }
-    else if (game_state == GAME_OVER) {
-        game_state[0] = MENU;
+    else if (game_state == 4) {
+        mouse_handle_firing(type, cue, cueball);
     }
 }
 
@@ -254,10 +299,14 @@ int main() {
     // initialize scene and components
     scene_t *scene = scene_init();
     assert(scene != NULL);
+    // For now, the game will start at PLACING state (1)
+    // Will update to start at MENU state (0)
+    scene_set_state(scene, 1);
     populate_scene(scene);
     while (!sdl_is_done(scene) && !update_pos(scene)) {
         //update scene
         scene_tick(scene, time_since_last_tick());
+        update_game_state (scene);
         sdl_render_scene(scene);
     }
     scene_free(scene);
