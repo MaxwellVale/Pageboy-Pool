@@ -27,6 +27,10 @@ typedef void (*force_creator_t)(void *aux);
  */
 scene_t *scene_init(void);
 
+int scene_get_state(scene_t *scene);
+
+int scene_set_state(scene_t *scene, int st);
+
 /**
  * Releases memory allocated for a given scene
  * and all the bodies and force creators it contains.

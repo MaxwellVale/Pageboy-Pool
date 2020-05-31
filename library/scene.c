@@ -6,6 +6,13 @@
 
 const int BODIES = 50;
 const int FORCE_CREATORS = 5;
+enum gamestate {
+    MENU = 0,
+    PLACING = 1,
+    FIRING = 2,
+    SETTLING = 3,
+    GAME_OVER = 4
+};
 
 //struct to hold a force, its argument pointer, freer, and list of bodies
 typedef struct force_struct {
@@ -18,7 +25,9 @@ typedef struct force_struct {
 typedef struct scene {
     list_t *bodies;
     list_t *forces;
+    int state;
 } scene_t;
+
 
 void force_struct_free (force_struct_t *st);
 
@@ -27,7 +36,18 @@ scene_t *scene_init(void) {
     assert(sc != NULL);
     sc->bodies = list_init(BODIES, (free_func_t)body_free);
     sc->forces = list_init(FORCE_CREATORS, (free_func_t)force_struct_free);
+    sc->state = 1;
     return sc;
+}
+
+int scene_get_state(scene_t *scene) {
+    return scene->state;
+}
+
+int scene_set_state(scene_t *scene, int st) {
+    int game_state = scene->state;
+    scene->state = st;
+    return game_state;
 }
 
 void scene_free(scene_t *scene) {
