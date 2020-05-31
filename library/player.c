@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "player.h"
+#include "vector.h"
 
 
 //needs an "info" for solids stripes color etc (string), list of balls that have
@@ -14,16 +15,18 @@ typedef struct player {
     int turn_state;
     //true if foul has occurred during the turn
     int foul;
+    vector_t coords;
     //int color; maybe for colors game mode
 } player_t;
 
-player_t *player_init (char *info) {
+player_t *player_init (char *info, vector_t coords) {
     player_t *pl = malloc(sizeof(player_t));
     assert(pl != NULL);
     pl->info = info;
     pl->balls = list_init(16, (free_func_t)ball_free);
     pl->turn_state = 0;
     pl->foul = 0;
+    pl->coords = coords;
 }
 
 void player_add_sunk(list_t *players, int turn, ball_t *ball) {
@@ -51,6 +54,10 @@ void player_add_sunk(list_t *players, int turn, ball_t *ball) {
         p_turn->turn_state = 0;
     }
     list_add(player->balls, ball);
+}
+
+vector_t player_get_coords (player_t *player) {
+    return player->coords;
 }
 
 list_t *player_get_balls_sunk (player_t *player) {

@@ -246,6 +246,7 @@ void update_game_state(scene_t scene, cue_t *cue, key_event_type_t type) {
     else if (scene_get_state(scene) == 3) {
         if (!balls_moving(balls)) {
             player_t *curr_player = scene_get_current_player(scene);
+            list_t *num_sunk = player_get_balls_sunk(curr_player);
             // if foul (hit no balls or hit cue ball)
             if (player_get_turn_state(curr_player) == 1) {
                 // Player loses turn and opponent is able to place cue
@@ -261,7 +262,7 @@ void update_game_state(scene_t scene, cue_t *cue, key_event_type_t type) {
             }
             //eight ball sunk
             else if (player_get_turn_state(curr_player) == 3) {
-                if (player_get_balls_sunk(curr_player) == 8) {
+                if (list_size(num_sunk) == 8) {
                     //player wins
                 }
                 else {
@@ -309,6 +310,7 @@ int main() {
         update_game_state (scene);
         sdl_render_scene(scene);
     }
+    sdl_free_images();
     scene_free(scene);
     return 0;
 }

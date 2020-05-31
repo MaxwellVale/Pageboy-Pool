@@ -12,6 +12,8 @@ void player_add_sunk(list_t *players, int turn, ball_t *ball);
 
 list_t *player_get_balls_sunk (player_t *player);
 
+vector_t player_get_coords (player_t *player);
+
 int player_get_turn_state(player_t *player);
 
 void player_set_turn_state (player_t *player, int state);
