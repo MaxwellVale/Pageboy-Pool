@@ -25,7 +25,7 @@ typedef struct collision_values
     double elasticity;
     list_t *to_remove;
     scene_t *scene;
-    list_t *to_move;
+    body_t *to_move;
     int ball_spacing;
     // translate_info_t *ti;
     double scale;
@@ -223,8 +223,8 @@ void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux)
     collision_values_t *cv = aux;
     double elasticity = cv->elasticity;
     list_t *bodies_for_removal = cv->to_remove;
-    list_t *bodies_for_translation = cv->to_move;
-    int spacing = ti->ball_spacing;
+    ball_t *ball = cv->to_move;
+    int spacing = cv->ball_spacing;
     scene_t *scene = cv->scene;
 
     double ua = vec_dot(body_get_velocity(body1), axis);
@@ -258,31 +258,31 @@ void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux)
             body_remove(list_get(bodies_for_removal, i));
         }
     }
-    else if (bodies_for_translation != NULL)
+    else if (ball != NULL)
     {
         // FIND A WAY TO TRANSLATE THE BALL THAT IS MARKED FOR TRANSLATION
         // right now, the plan is to get the player that pocketed the ball (aka whose turn it was),
         // add the sunk ball to the appropriate player
         list_t *players = scene_get_players(scene);
-        for (size_t i = 0; i < list_size(bodies_for_translation); i++)
+        player_add_sunk(players, scene_get_turn(scene), ball);
+        if (ball_get_num == 0)
         {
-            ball_t *ball = (ball_t *)list_get(bodies_for_translation, i);
-            player_add_sunk(players, scene_get_turn(scene), ball);
-            if (ball_get_num == 0)
+            body_set_centroid(ball_get_body(ball), (vector_t){0, 0});
+        }
+        else if (ball_get_num != 8)
+        {
+            int solid = ball_get_solid(ball);
+            for (size_t j = 0; j < list_size(players); j++)
             {
-                ball_set_centroid(ball, {0, 0});
-            }
-            else if (ball != 8)
-            {
-                int solid = ball_get_solid(ball);
-                for (size_t j = 0; j < list_size(players); j++)
+                player_t *player = (player_t *)list_get(players, j);
+                if (player_get_info(player) == "solid" && solid == 1 || player_get_info(player) = "stripe" || solid == 0)
                 {
-                    player_t *player = (player_t *) list_get(players, j);
-                    if (player_get_info(player) == "solid" && solid == 0 || player_get_info(player) = "stripe" || solid == 1)
-                    {
-                        vector_t first_ball_coords = player_get_coords(player);
-                        body_set_centroid(ball, coords);
-                    }
+                    vector_t first_ball_coords = player_get_coords(player);
+                    list_t *sunk = player_get_balls_sunk(player);
+                    // maybe get the ball size from the demo instead of this  MAGIC NUMBER OOOOOO
+                    int x_addition = (list_size(sunk) - 1) * (21 + spacing);
+                    vector_t new_coords = vec_add(first_ball_coords, (vector_t){x_addition, 0});
+                    body_set_centroid(ball, new_coords);
                 }
             }
         }
@@ -315,7 +315,7 @@ void create_physics_collision_with_removal(scene_t *scene, double elasticity, bo
     create_collision(scene, body1, body2, (collision_handler_t)physics_collision, cv, (free_func_t)collision_values_free);
 }
 
-void create_physics_collision_with_translation(scene_t *scene, double elasticity, body_t *body1, body_t *body2, body_t *to_move, int ball_spacing)
+void create_physics_collision_with_translation(scene_t *scene, double elasticity, body_t *body1, body_t *body2, ball_t *to_move, int ball_spacing)
 {
     collision_values_t *cv = malloc(sizeof(collision_values_t));
     assert(cv != NULL);
