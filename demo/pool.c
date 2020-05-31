@@ -85,7 +85,12 @@ void scene_add_ball_collisions(scene_t *scene, list_t *balls) {
         for (int l = 4; j < BALL_INDEX; j++) {
             // either use physics collision with removal or make a new physics collision to translate the pocketed ball
             body_t *pocket = scene_get_body(scene, l);
-            create_physics_collision(scene, WALL_ELASTICITY, curr_body, pocket);
+            if (i == 0) {
+                create_physics_collision_with_translation(scene, WALL_ELASTICITY, curr_body, pocket, curr_body, BALL_RACK_SPACING);
+            }
+            else {
+                create_physics_collision_with_translation(scene, WALL_ELASTICITY, curr_body, pocket, curr_body, BALL_RACK_SPACING);
+            }
         }
         for (int k = i; k < NUM_BALLS; k++) {
             body_t *temp_body = ball_get_body(list_get(balls, k));
