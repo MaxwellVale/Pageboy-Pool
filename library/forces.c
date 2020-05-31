@@ -3,12 +3,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "body.h"
+#include "ball.h"
+#include "player.h"
 #include "collision.h"
 #include "forces.h"
 #include "scene.h"
 
 // to be used as auxiliary state
-typedef struct force_bodies {
+typedef struct force_bodies
+{
     double force_const;
     list_t *bodies;
     collision_handler_t handler;
@@ -17,32 +20,50 @@ typedef struct force_bodies {
     int collided;
 } force_bodies_t;
 
-typedef struct collision_values {
+typedef struct collision_values
+{
     double elasticity;
     list_t *to_remove;
+    scene_t *scene;
+    list_t *to_move;
+    int ball_spacing;
+    // translate_info_t *ti;
     double scale;
 } collision_values_t;
+
+// typedef struct translate_info
+// {
+//     list_t *to_move;
+//     list_t *players;
+//     int ball_spacing;
+//     int turn;
+// } translate_info_t;
 
 const double MIN_DIST = 5;
 
 double get_length(vector_t v);
 
-void force_bodies_free (force_bodies_t *fb) {
-    if (fb->aux != NULL && fb->freer != NULL) {
+void force_bodies_free(force_bodies_t *fb)
+{
+    if (fb->aux != NULL && fb->freer != NULL)
+    {
         ((free_func_t)fb->freer)(fb->aux);
     }
     //list_free(fb->bodies);
     free(fb);
 }
 
-void collision_values_free (collision_values_t *cv) {
-    if (cv->to_remove != NULL) {
+void collision_values_free(collision_values_t *cv)
+{
+    if (cv->to_remove != NULL)
+    {
         list_free(cv->to_remove);
     }
     free(cv);
 }
 
-void gravity(void *aux) {
+void gravity(void *aux)
+{
     force_bodies_t *fb = aux;
     double G = fb->force_const;
     body_t *body1 = list_get(fb->bodies, 0);
@@ -53,7 +74,8 @@ void gravity(void *aux) {
     vector_t r12 = vec_subtract(b1_centroid, b2_centroid);
     double dist = get_length(r12);
     // avoids small number division
-    if (dist > MIN_DIST) {
+    if (dist > MIN_DIST)
+    {
         // perform newtonian gravity calculations and apply to each body
         double scaling_factor =
             -1.0 * G * body_get_mass(body1) * body_get_mass(body2) / dist / dist / dist;
@@ -63,7 +85,8 @@ void gravity(void *aux) {
     }
 }
 
-void create_newtonian_gravity(scene_t *scene, double G, body_t *body1, body_t *body2) {
+void create_newtonian_gravity(scene_t *scene, double G, body_t *body1, body_t *body2)
+{
     // creates auxiliary state struct and passes to scene force creator
     force_bodies_t *aux = malloc(sizeof(force_bodies_t));
     assert(aux != NULL);
@@ -79,7 +102,8 @@ void create_newtonian_gravity(scene_t *scene, double G, body_t *body1, body_t *b
     scene_add_bodies_force_creator(scene, (force_creator_t)gravity, aux, bodies, (free_func_t)force_bodies_free);
 }
 
-void spring(void *aux) {
+void spring(void *aux)
+{
     force_bodies_t *fb = aux;
     double k = fb->force_const;
     body_t *b1 = list_get(fb->bodies, 0);
@@ -94,7 +118,8 @@ void spring(void *aux) {
     body_add_force(b2, force);
 }
 
-void create_spring(scene_t *scene, double k, body_t *body1, body_t *body2) {
+void create_spring(scene_t *scene, double k, body_t *body1, body_t *body2)
+{
     // creates auxiliary state struct and passes to scene force creator
     force_bodies_t *fb = malloc(sizeof(force_bodies_t));
     assert(fb != NULL);
@@ -106,11 +131,12 @@ void create_spring(scene_t *scene, double k, body_t *body1, body_t *body2) {
     fb->handler = NULL;
     fb->aux = NULL;
     fb->freer = NULL;
-    fb->collided= 0;
+    fb->collided = 0;
     scene_add_bodies_force_creator(scene, (force_creator_t)spring, fb, bodies, (free_func_t)force_bodies_free);
 }
 
-void drag(void *aux) {
+void drag(void *aux)
+{
     force_bodies_t *fb = aux;
     double gamma = fb->force_const;
     body_t *body = list_get(fb->bodies, 0);
@@ -119,7 +145,8 @@ void drag(void *aux) {
     body_add_force(body, vec_negate(force));
 }
 
-void create_drag(scene_t *scene, double gamma, body_t *body) {
+void create_drag(scene_t *scene, double gamma, body_t *body)
+{
     // creates auxiliary state struct and passes to scene force creator
     force_bodies_t *fb = malloc(sizeof(force_bodies_t));
     assert(fb != NULL);
@@ -134,12 +161,14 @@ void create_drag(scene_t *scene, double gamma, body_t *body) {
     scene_add_bodies_force_creator(scene, (force_creator_t)drag, fb, bodies, (free_func_t)force_bodies_free);
 }
 
-double get_length(vector_t v) {
+double get_length(vector_t v)
+{
     double len = (v.x) * (v.x) + (v.y) * (v.y);
     return (sqrt(len));
 }
 
-void collision(void *aux) {
+void collision(void *aux)
+{
     force_bodies_t *fb = aux;
     body_t *b1 = list_get(fb->bodies, 0);
     body_t *b2 = list_get(fb->bodies, 1);
@@ -148,19 +177,21 @@ void collision(void *aux) {
     //if the two bodies collide, call the collision handler
     collision_info_t col = find_collision(s1, s2);
 
-    if (col.collided && !(fb->collided)) {
+    if (col.collided && !(fb->collided))
+    {
         ((collision_handler_t)fb->handler)(b1, b2, col.axis, fb->aux);
         fb->collided = 1;
     }
-    else {
+    else
+    {
         fb->collided = 0;
     }
     list_free(s1);
     list_free(s2);
 }
 
-
-void create_collision(scene_t *scene, body_t *body1, body_t *body2, collision_handler_t handler, void *aux, free_func_t freer) {
+void create_collision(scene_t *scene, body_t *body1, body_t *body2, collision_handler_t handler, void *aux, free_func_t freer)
+{
     force_bodies_t *fb = malloc(sizeof(force_bodies_t));
     assert(fb != NULL);
     fb->force_const = 0.0;
@@ -175,21 +206,26 @@ void create_collision(scene_t *scene, body_t *body1, body_t *body2, collision_ha
     scene_add_bodies_force_creator(scene, (force_creator_t)collision, fb, bodies, (free_func_t)force_bodies_free);
 }
 
-
-void destructive_collision(body_t *body1, body_t *body2, vector_t axis, void *aux) {
+void destructive_collision(body_t *body1, body_t *body2, vector_t axis, void *aux)
+{
     //if the two bodies collide, mark them for removal
     body_remove(body1);
     body_remove(body2);
 }
 
-void create_destructive_collision(scene_t *scene, body_t *body1, body_t *body2) {
+void create_destructive_collision(scene_t *scene, body_t *body1, body_t *body2)
+{
     create_collision(scene, body1, body2, (collision_handler_t)destructive_collision, NULL, NULL);
 }
 
-void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux) {
+void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux)
+{
     collision_values_t *cv = aux;
     double elasticity = cv->elasticity;
     list_t *bodies_for_removal = cv->to_remove;
+    list_t *bodies_for_translation = cv->to_move;
+    int spacing = ti->ball_spacing;
+    scene_t *scene = cv->scene;
 
     double ua = vec_dot(body_get_velocity(body1), axis);
     double ub = vec_dot(body_get_velocity(body2), axis);
@@ -198,42 +234,98 @@ void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux) {
     double m2 = body_get_mass(body2);
     double mass_correction = 0;
 
-    if (m1 == INFINITY && m2 != INFINITY) {
+    if (m1 == INFINITY && m2 != INFINITY)
+    {
         mass_correction = m2;
     }
-    else if (m2 == INFINITY && m1 != INFINITY) {
+    else if (m2 == INFINITY && m1 != INFINITY)
+    {
         mass_correction = m1;
     }
-    else if (m1 != INFINITY && m2 != INFINITY) {
-        mass_correction = (m1*m2)/(m1+m2);
+    else if (m1 != INFINITY && m2 != INFINITY)
+    {
+        mass_correction = (m1 * m2) / (m1 + m2);
     }
 
-    double impulse = mass_correction*(1 + elasticity)*(ub-ua);
+    double impulse = mass_correction * (1 + elasticity) * (ub - ua);
     body_add_impulse(body1, vec_multiply(cv->scale + impulse, axis));
     body_add_impulse(body2, vec_multiply(-1 * (cv->scale + impulse), axis));
 
-    if (bodies_for_removal != NULL) {
-        for (size_t i = 0; i < list_size(bodies_for_removal); i++) {
+    if (bodies_for_removal != NULL)
+    {
+        for (size_t i = 0; i < list_size(bodies_for_removal); i++)
+        {
             body_remove(list_get(bodies_for_removal, i));
+        }
+    }
+    else if (bodies_for_translation != NULL)
+    {
+        // FIND A WAY TO TRANSLATE THE BALL THAT IS MARKED FOR TRANSLATION
+        // right now, the plan is to get the player that pocketed the ball (aka whose turn it was),
+        // add the sunk ball to the appropriate player
+        list_t *players = scene_get_players(scene);
+        for (size_t i = 0; i < list_size(bodies_for_translation); i++)
+        {
+            ball_t *ball = (ball_t *)list_get(bodies_for_translation, i);
+            player_add_sunk(players, scene_get_turn(scene), ball);
+            if (ball_get_num == 0)
+            {
+                ball_set_centroid(ball, {0, 0});
+            }
+            else if (ball != 8)
+            {
+                int solid = ball_get_solid(ball);
+                for (size_t j = 0; j < list_size(players); j++)
+                {
+                    player_t *player = (player_t *) list_get(players, j);
+                    if (player_get_info(player) == "solid" && solid == 0 || player_get_info(player) = "stripe" || solid == 1)
+                    {
+                        vector_t first_ball_coords = player_get_coords(player);
+                        body_set_centroid(ball, coords);
+                    }
+                }
+            }
         }
     }
 }
 
-void create_physics_collision(scene_t *scene, double elasticity, body_t *body1, body_t *body2) {
+void create_physics_collision(scene_t *scene, double elasticity, body_t *body1, body_t *body2)
+{
     collision_values_t *cv = malloc(sizeof(collision_values_t));
     assert(cv != NULL);
     cv->elasticity = elasticity;
     cv->to_remove = NULL;
-    cv->scale=0.0;
+    cv->scene = NULL;
+    cv->ball_spacing = NULL;
+    cv->to_move = NULL;
+    cv->scale = 0.0;
     create_collision(scene, body1, body2, (collision_handler_t)physics_collision, cv, (free_func_t)collision_values_free);
 }
 
-void create_physics_collision_with_removal(scene_t *scene, double elasticity, body_t *body1, body_t *body2, list_t *bodies, double scale) {
+void create_physics_collision_with_removal(scene_t *scene, double elasticity, body_t *body1, body_t *body2, list_t *bodies, double scale)
+{
     collision_values_t *cv = malloc(sizeof(collision_values_t));
     assert(cv != NULL);
     cv->elasticity = elasticity;
     cv->to_remove = bodies;
+    cv->scene = NULL;
+    cv->ball_spacing = NULL;
+    cv->to_move = NULL;
     cv->scale = scale;
+    create_collision(scene, body1, body2, (collision_handler_t)physics_collision, cv, (free_func_t)collision_values_free);
+}
+
+void create_physics_collision_with_translation(scene_t *scene, double elasticity, body_t *body1, body_t *body2, body_t *to_move, int ball_spacing)
+{
+    collision_values_t *cv = malloc(sizeof(collision_values_t));
+    assert(cv != NULL);
+    // get the players list from the scene
+    cv->elasticity = elasticity;
+    cv->to_remove = NULL;
+    cv->scale = 0.0;
+    cv->scene = scene;
+    cv->to_move = to_move;
+    cv->ball_spacing = ball_spacing;
     create_collision(scene, body1, body2, (collision_handler_t)physics_collision, cv, (free_func_t)collision_values_free);
 }
 
