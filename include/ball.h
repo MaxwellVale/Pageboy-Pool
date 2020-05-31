@@ -11,7 +11,7 @@ typedef struct ball ball_t;
 
 body_t *ball_init(int number, vector_t centroid);
 
-list_t *make_ball_shape(double radius)
+list_t *make_ball_shape(double radius);
 
 double ball_get_radius(ball_t *ball);
 
@@ -25,4 +25,4 @@ int ball_get_num (ball_t *ball);
 
 int ball_get_solid (ball_t *ball);
 
-#endif // #ifndef __BODY_H__
+#endif // #ifndef __BALL_H__

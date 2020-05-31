@@ -56,7 +56,7 @@ const vector_t PLAYER_1_BALL_RACK = {50, 325};
 const vector_t PLAYER_2_BALL_RACK = {50, 118};
 const int BALL_RACK_SPACING = 3;
 
-void scene_add_wall(scene_t *scene, vector_t coords[]) {
+void scene_add_wall(scene_t *scene, const vector_t coords[]) {
     int elements = (sizeof(coords) / sizeof(coords[0]));
     list_t *points = list_init(elements, (free_func_t) free);
     for (size_t i = 0; i < elements; i++) {
@@ -70,7 +70,8 @@ void scene_add_wall(scene_t *scene, vector_t coords[]) {
 
 void scene_add_ball_collisions(scene_t *scene, list_t *balls) {
     for (int i = 0; i < list_size(balls); i++) {
-        body_t *curr_body = ball_get_body(list_get(balls, i));
+        ball_t *curr_ball = (ball_t*)list_get(balls, i);
+        body_t *curr_body = ball_get_body(curr_ball);
         create_ideal_friction(scene, FRICTION_CONST, curr_body);
         for (int j = 0; j < 4; j++) {
             body_t *wall = scene_get_body(scene, j);
@@ -80,20 +81,20 @@ void scene_add_ball_collisions(scene_t *scene, list_t *balls) {
             // either use physics collision with removal or make a new physics collision to translate the pocketed ball
             body_t *pocket = scene_get_body(scene, l);
             if (i == 0) {
-                create_physics_collision_with_translation(scene, WALL_ELASTICITY, curr_body, pocket, curr_body, BALL_RACK_SPACING);
+                create_physics_collision_with_translation(scene, WALL_ELASTICITY, curr_body, pocket, curr_ball, BALL_RACK_SPACING);
             }
             else {
-                create_physics_collision_with_translation(scene, WALL_ELASTICITY, curr_body, pocket, curr_body, BALL_RACK_SPACING);
+                create_physics_collision_with_translation(scene, WALL_ELASTICITY, curr_body, pocket, curr_ball, BALL_RACK_SPACING);
             }
         }
         for (int k = i; k < NUM_BALLS; k++) {
             body_t *temp_body = ball_get_body(list_get(balls, k));
-            create_physics_collision(scene, BALL_ELASTICITY, curr_body, temp_body));
+            create_physics_collision(scene, BALL_ELASTICITY, curr_body, temp_body);
         }
     }
 }
 
-list_t *scene_add_balls(scene_t *scene, vector_t cue_start, vector_t ball_start) {
+void scene_add_balls(scene_t *scene, vector_t cue_start, vector_t ball_start) {
     list_t *balls = scene_get_balls(scene);
     list_add(balls, ball_init(0, cue_start));
     double radius = ball_get_radius(list_get(balls, 0));
@@ -115,12 +116,12 @@ list_t *scene_add_balls(scene_t *scene, vector_t cue_start, vector_t ball_start)
     curr = vec_add(curr, (vector_t){x_inc, y_inc});
     for (size_t k = 7; k < 11; k++) {
         loc = vec_subtract(curr, vec_multiply((k-2), (vector_t){0,2*radius}));
-        list_add(balls, ball_init(j, loc));
+        list_add(balls, ball_init(k, loc));
     }
     curr = vec_add(curr, (vector_t){x_inc, y_inc});
     for (size_t l = 11; l < NUM_BALLS; l++) {
         loc = vec_subtract(curr, vec_multiply((l-2), (vector_t){0,2*radius}));
-        list_add(balls, ball_init(j, loc));
+        list_add(balls, ball_init(l, loc));
     }
     size_t cent_ball_num = 5;
     vector_t cent_loc = body_get_centroid(ball_get_body(list_get(balls, cent_ball_num)));
@@ -137,11 +138,11 @@ list_t *scene_add_balls(scene_t *scene, vector_t cue_start, vector_t ball_start)
         vector_t r1_cent = body_get_centroid(r1_body);
         vector_t r2_cent = body_get_centroid(r2_body);
         body_set_centroid(r1_body, r2_cent);
-        if (r2_cent == cent_loc) {
+        if (r2_cent.x == cent_loc.x && r2_cent.y == cent_loc.y) {
             cent_ball_num = ball_get_num(list_get(balls, rand1));
         }
         body_set_centroid(r2_body, r1_cent);
-        if (r1_cent == cent_loc) {
+        if (r1_cent.x == cent_loc.x && r1_cent.y == cent_loc.y) {
             cent_ball_num = ball_get_num(list_get(balls, rand2));
         }
     }
@@ -153,7 +154,6 @@ list_t *scene_add_balls(scene_t *scene, vector_t cue_start, vector_t ball_start)
     body_set_centroid(cent_body, eight_ball_cent);
 
     scene_add_ball_collisions(scene, balls);
-    return balls;
 }
 
 void scene_add_pockets(scene_t *scene) {
@@ -167,16 +167,17 @@ void scene_add_pockets(scene_t *scene) {
 }
 
 void scene_add_cue(scene_t *scene, rgb_color_t col) {
-    vector_t coords = vec_subtract(body_get_centroid(cue_ball), vector_t{BALL_RADIUS*2 + .5*CUE_HEIGHT, 0});
-    cue_t *cue = cue_init(coord);
+    body_t *cueball = ball_get_body((ball_t *)list_get(scene_get_balls(scene), 0));
+    vector_t coords = vec_subtract(body_get_centroid(cueball), (vector_t){BALL_RADIUS*2 + .5*CUE_HEIGHT, 0});
+    cue_t *cue = cue_init(coords);
     scene_add_body(scene, cue_get_body(cue));
 
 
     size_t cue_index = scene_bodies(scene)-1;
-    body_t *cue = scene_get_body(scene, cue_index);
+    body_t *cue_body = scene_get_body(scene, cue_index);
     list_t *for_aux = list_init(1, NULL);
-    list_add(for_aux, cue);
-    create_physics_collision_with_removal(scene, 1.0, ball, box, for_aux, 0.0);
+    list_add(for_aux, cue_body);
+    create_physics_collision_with_removal(scene, 1.0, cueball, cue_body, for_aux, 0.0);
 }
 
 list_t *populate_scene(scene_t *scene) {
@@ -191,17 +192,16 @@ list_t *populate_scene(scene_t *scene) {
     //ADD 6 boxes for the pockets, rotate the corner boxes
     scene_add_pockets(scene);
     //add player
-    player1 = player_init("solid");
-    player2 = player_init("stripe");
+    player_t *player1 = player_init("solid");
+    player_t *player2 = player_init("stripe");
     scene_add_player(scene, player1);
     scene_add_player(scene, player2);
     //list_t *points = generate_box_points((vector_t){BOX_WIDTH, BOX_HEIGHT});
     //add ball
-    vector_t cue_ball_start_coords = {0,0};
-    vector_t ball_start_coords = {0,0};
-    list_t *balls = scene_add_balls(scene, cue_ball_start_coords, FIRST_BALL_COORDS);
+    vector_t cue_ball_start_coords = {400,200};
+    scene_add_balls(scene, cue_ball_start_coords, FIRST_BALL_COORDS);
 
-    scene_add_ball_list(scene, balls);
+    //scene_add_ball_list(scene, balls);
 
 
     //scene_add_cue(scene);
@@ -214,16 +214,15 @@ list_t *populate_scene(scene_t *scene) {
 bool balls_moving(list_t *balls) {
     for (int i = 0; i < NUM_BALLS; i++) {
         body_t *ball = ball_get_body(list_get(balls, i));
-        if (body_get_velocity(ball) != VEC_ZERO) {
-            return 0;
+        if (body_get_velocity(ball).x != 0 && body_get_velocity(ball).y != 0) {
+            return false;
         }
     }
-    return 1;
+    return true;
 }
 
-void update_game_state(scene_t scene, cue_t *cue, key_event_type_t type) {
+void update_game_state(scene_t *scene) {
     list_t *balls = scene_get_balls(scene);
-    int game_state = ((int*)(state))[0];
     // menu
     if (scene_get_state(scene) == 0) {
 
@@ -234,8 +233,8 @@ void update_game_state(scene_t scene, cue_t *cue, key_event_type_t type) {
         // add cue again to scene
         // maybe check if the last ball in the list is the cue?
         bool moving = balls_moving(balls);
-        if (!moving && (scene_get_bodies(scene, scene_bodies(scene)-1) == list_get(balls, NUM_BALLS-1))) {
-            scene_add_cue(scene, CUE_COLOR);
+        if (!moving && (scene_get_body(scene, scene_bodies(scene)-1) == list_get(balls, NUM_BALLS-1))) {
+            scene_add_cue(scene, (rgb_color_t) {0,0,0});
         }
         if (moving) {
             scene_set_state(scene, 3);
@@ -244,13 +243,13 @@ void update_game_state(scene_t scene, cue_t *cue, key_event_type_t type) {
     // settling
     else if (scene_get_state(scene) == 3) {
         if (!balls_moving(balls)) {
-            player_t *curr_player = scene_get_current_player(scene);
+            player_t *curr_player = scene_get_player(scene, scene_get_turn(scene));
             list_t *num_sunk = player_get_balls_sunk(curr_player);
             // if foul (hit no balls or hit cue ball)
             if (player_get_turn_state(curr_player) == 1) {
                 // Player loses turn and opponent is able to place cue
                 player_set_turn_state(curr_player, 0);
-                player_set_turn_state(player, 0);
+                player_set_turn_state(curr_player, 0);
                 scene_switch_turn(scene);
                 scene_set_state(scene, 1);
             }
@@ -280,14 +279,14 @@ void update_game_state(scene_t scene, cue_t *cue, key_event_type_t type) {
 void on_key(char key, key_event_type_t type, double held_time, void *scene) {
     int game_state = scene_get_state((scene_t *)scene);
     if (game_state == 0) {
-        mouse_handle_menu(type, list_t *box1, list_t *box2);
+        //mouse_handle_menu(type, list_t *box1, list_t *box2);
     }
     else if (game_state == 1) {
-        mouse_handle_placing(type, scene_get_body(scene, scene_bodies(scene)-1), scene_get_body(scene, 13));
+        mouse_handle_placing(type, scene_get_body(scene, scene_bodies(scene)-1), (ball_t *)list_get(scene_get_balls(scene), 0));
         scene_set_state((scene_t *)scene, 2);
     }
     else if (game_state == 4) {
-        mouse_handle_firing(type, cue, cueball);
+        mouse_handle_firing(type, scene_get_body(scene, scene_bodies(scene)-1), (ball_t *)list_get(scene_get_balls(scene), 0));
     }
 }
 
@@ -303,10 +302,10 @@ int main() {
     // Will update to start at MENU state (0)
     scene_set_state(scene, 1);
     populate_scene(scene);
-    while (!sdl_is_done(scene) && !update_pos(scene)) {
+    while (!sdl_is_done(scene)) {
         //update scene
         scene_tick(scene, time_since_last_tick());
-        update_game_state (scene);
+        update_game_state(scene);
         sdl_render_scene(scene);
     }
     sdl_free_images();

@@ -132,8 +132,8 @@ void scene_add_bodies_force_creator(scene_t *scene, force_creator_t forcer, void
 }
 
 
-void scene_add_ball_list(scene_t *scene) {
-    scene->balls
+void scene_add_ball_list(scene_t *scene, list_t *balls) {
+    scene->balls = balls;
 }
 
 void scene_tick(scene_t *scene, double dt) {

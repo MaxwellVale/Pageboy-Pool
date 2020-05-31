@@ -9,7 +9,7 @@
 
 typedef struct cue cue_t;
 
-body_t *cue_init(vector_t centroid);
+cue_t *cue_init(vector_t centroid);
 
 list_t *cue_generate_points(vector_t dimensions);
 
@@ -22,4 +22,4 @@ body_t * cue_get_body(cue_t *cue);
 
 void cue_free(cue_t *cue);
 
-#endif // #ifndef __BODY_H__
+#endif // #ifndef __CUE_H__

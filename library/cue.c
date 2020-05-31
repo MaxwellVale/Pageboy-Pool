@@ -10,7 +10,7 @@ typedef struct cue {
     double height;
 } cue_t
 
-body_t *cue_init(vector_t centroid) {
+cue_t *cue_init(vector_t centroid) {
     list_t *shape = cue_generate_points(vector_t{CUE_HEIGHT, CUE_WIDTH});
     rgb_color_t color = {0.0, 0.0, 0.0};
     char *info = "../assets/cue.png";

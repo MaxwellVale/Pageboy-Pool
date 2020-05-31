@@ -1,5 +1,5 @@
-#ifndef __BALL_H__
-#define __BALL_H__
+#ifndef __PLAYER_H__
+#define __PLAYER_H__
 
 #include <stdbool.h>
 #include "ball.h"
@@ -27,4 +27,4 @@ int player_foul(player_t *player);
 
 void player_free (player_t *player);
 
-#endif // #ifndef __BODY_H__
+#endif // #ifndef __PLAYER_H__
