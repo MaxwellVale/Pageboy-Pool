@@ -176,7 +176,7 @@ void scene_add_cue(scene_t *scene, rgb_color_t col) {
     create_physics_collision_with_removal(scene, 1.0, cueball, cue_body, for_aux, 0.0);
 }
 
-list_t *populate_scene(scene_t *scene) {
+void populate_scene(scene_t *scene) {
     //add walls
     scene_add_wall(scene, TOP_LEFT_WALL);
     scene_add_wall(scene, TOP_RIGHT_WALL);

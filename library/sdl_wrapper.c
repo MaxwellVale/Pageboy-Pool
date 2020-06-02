@@ -304,7 +304,7 @@ void sdl_render_scene(scene_t *scene) {
     sdl_draw_player_info(scene_get_player(scene, turn), (vector_t) {15, 650});
     //render player 2 text
     int turn2 = (turn + 1) % players;
-    sdl_draw_player_info(scene_get_player(scene, turn), (vector_t) {15, 450});
+    sdl_draw_player_info(scene_get_player(scene, turn2), (vector_t) {15, 450});
     //clear textures and surfaces
     sdl_clear_images();
     sdl_show();

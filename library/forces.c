@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "body.h"
 #include "ball.h"
 #include "player.h"
@@ -25,7 +26,7 @@ typedef struct collision_values
     double elasticity;
     list_t *to_remove;
     scene_t *scene;
-    body_t *to_move;
+    ball_t *to_move;
     int ball_spacing;
     // translate_info_t *ti;
     double scale;
@@ -275,14 +276,14 @@ void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux)
             for (size_t j = 0; j < list_size(players); j++)
             {
                 player_t *player = (player_t *)list_get(players, j);
-                if (strcmp(player_get_info(player),"solid") == 0 && solid == 1 || strcmp(player_get_info(player), "stripe") == 0 || solid == 0)
+                if ((strcmp(player_get_info(player),"solid") == 0 && solid == 1) || (strcmp(player_get_info(player), "stripe") == 0 && solid == 0))
                 {
                     vector_t first_ball_coords = player_get_coords(player);
                     list_t *sunk = player_get_balls_sunk(player);
                     // maybe get the ball size from the demo instead of this  MAGIC NUMBER OOOOOO
                     int x_addition = (list_size(sunk) - 1) * (21 + spacing);
                     vector_t new_coords = vec_add(first_ball_coords, (vector_t){x_addition, 0});
-                    body_set_centroid(ball, new_coords);
+                    body_set_centroid(ball_get_body(ball), new_coords);
                 }
             }
         }
@@ -296,7 +297,7 @@ void create_physics_collision(scene_t *scene, double elasticity, body_t *body1, 
     cv->elasticity = elasticity;
     cv->to_remove = NULL;
     cv->scene = NULL;
-    cv->ball_spacing = NULL;
+    cv->ball_spacing = 0;
     cv->to_move = NULL;
     cv->scale = 0.0;
     create_collision(scene, body1, body2, (collision_handler_t)physics_collision, cv, (free_func_t)collision_values_free);
@@ -309,7 +310,7 @@ void create_physics_collision_with_removal(scene_t *scene, double elasticity, bo
     cv->elasticity = elasticity;
     cv->to_remove = bodies;
     cv->scene = NULL;
-    cv->ball_spacing = NULL;
+    cv->ball_spacing = 0;
     cv->to_move = NULL;
     cv->scale = scale;
     create_collision(scene, body1, body2, (collision_handler_t)physics_collision, cv, (free_func_t)collision_values_free);
