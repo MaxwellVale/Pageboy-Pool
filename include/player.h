@@ -7,11 +7,13 @@
 
 typedef struct player player_t;
 
-player_t *player_init (char *info);
+player_t *player_init (char *info, vector_t coords, char *name);
 
 void player_add_sunk(list_t *players, int turn, ball_t *ball);
 
 list_t *player_get_balls_sunk (player_t *player);
+
+vector_t player_get_coords (player_t *player);
 
 vector_t player_get_coords (player_t *player);
 

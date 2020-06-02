@@ -2,6 +2,7 @@
 #include <float.h>
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 #include "player.h"
 #include "vector.h"
 
@@ -16,10 +17,11 @@ typedef struct player {
     //true if foul has occurred during the turn
     int foul;
     vector_t coords;
+    char *name;
     //int color; maybe for colors game mode
 } player_t;
 
-player_t *player_init (char *info, vector_t coords) {
+player_t *player_init (char *info, vector_t coords, char*name) {
     player_t *pl = malloc(sizeof(player_t));
     assert(pl != NULL);
     pl->info = info;
@@ -27,20 +29,22 @@ player_t *player_init (char *info, vector_t coords) {
     pl->turn_state = 0;
     pl->foul = 0;
     pl->coords = coords;
+    pl->name = name;
+    return pl;
 }
 
 void player_add_sunk(list_t *players, int turn, ball_t *ball) {
     int num = ball_get_num(ball);
-    player_t *p_turn = list_get(players, turn);
+    player_t *p_turn = (player_t *)list_get(players, turn);
 
     if (num == 0) {
-        player->turn_state = 1;
+        p_turn->turn_state = 1;
     }
     else if (num == 8) {
-        player->turn_state = 3;
-        list_add(player->balls, ball);
+        p_turn->turn_state = 3;
+        list_add(p_turn->balls, ball);
     }
-    else if ((p_turn->info == "solid" && ball_get_solid(ball)) || (p_turn->info == "stripe" && !ball_get_solid(ball)) ) {
+    else if ((strcmp(p_turn->info,"solid") == 0 && ball_get_solid(ball)) || (strcmp(p_turn->info,"stripe") == 0 && !ball_get_solid(ball)) ) {
         list_add(p_turn->balls, ball);
         if (!p_turn->foul) {
             p_turn->turn_state = 2;
@@ -53,11 +57,14 @@ void player_add_sunk(list_t *players, int turn, ball_t *ball) {
         p_turn->foul = 1;
         p_turn->turn_state = 0;
     }
-    list_add(player->balls, ball);
 }
 
 vector_t player_get_coords (player_t *player) {
     return player->coords;
+}
+
+char *player_get_name(player_t *player) {
+    return player->name;
 }
 
 list_t *player_get_balls_sunk (player_t *player) {
@@ -87,5 +94,6 @@ int player_foul(player_t *player) {
 void player_free (player_t *player) {
     free(player->info);
     list_free(player->balls);
+    free(player->name);
     free(player);
 }

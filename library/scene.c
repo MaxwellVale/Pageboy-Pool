@@ -9,6 +9,7 @@
 const int BODIES = 50;
 const int FORCE_CREATORS = 5;
 const int BALLS = 16;
+const int PLAYERS = 2;
 
 
 //struct to hold a force, its argument pointer, freer, and list of bodies
@@ -66,7 +67,7 @@ void scene_add_player(scene_t *scene, player_t *player) {
 }
 
 player_t *scene_get_player(scene_t *scene, int index) {
-    return list_get(scene, index);
+    return list_get(scene->players, index);
 }
 
 void scene_switch_turn (scene_t *scene) {

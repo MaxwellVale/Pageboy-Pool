@@ -223,7 +223,7 @@ void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux)
     collision_values_t *cv = aux;
     double elasticity = cv->elasticity;
     list_t *bodies_for_removal = cv->to_remove;
-    ball_t *ball = cv->to_move;
+    ball_t *ball = (ball_t *)cv->to_move;
     int spacing = cv->ball_spacing;
     scene_t *scene = cv->scene;
 
@@ -265,17 +265,17 @@ void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux)
         // add the sunk ball to the appropriate player
         list_t *players = scene_get_players(scene);
         player_add_sunk(players, scene_get_turn(scene), ball);
-        if (ball_get_num == 0)
+        if (ball_get_num(ball) == 0)
         {
             body_set_centroid(ball_get_body(ball), (vector_t){0, 0});
         }
-        else if (ball_get_num != 8)
+        else if (ball_get_num(ball) != 8)
         {
             int solid = ball_get_solid(ball);
             for (size_t j = 0; j < list_size(players); j++)
             {
                 player_t *player = (player_t *)list_get(players, j);
-                if (player_get_info(player) == "solid" && solid == 1 || player_get_info(player) = "stripe" || solid == 0)
+                if (strcmp(player_get_info(player),"solid") == 0 && solid == 1 || strcmp(player_get_info(player), "stripe") == 0 || solid == 0)
                 {
                     vector_t first_ball_coords = player_get_coords(player);
                     list_t *sunk = player_get_balls_sunk(player);

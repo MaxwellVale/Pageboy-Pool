@@ -2,6 +2,8 @@
 #include <float.h>
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
 #include "body.h"
 #include "ball.h"
 
@@ -16,7 +18,7 @@ typedef struct ball {
     //int color; maybe for colors game mode
 } ball_t;
 
-body_t *ball_init(int number, vector_t centroid) {
+ball_t *ball_init(int number, vector_t centroid) {
     //use other constructer with no info or info_freer
     list_t *shape = make_ball_shape(RADIUS);
     rgb_color_t color = {0.0, 0.0, 0.0};
@@ -58,7 +60,7 @@ double ball_get_radius(ball_t *ball) {
     return RADIUS;
 }
 
-body_t *ball_get_body (ball_t *body) {
+body_t *ball_get_body (ball_t *ball) {
     return ball->body;
 }
 

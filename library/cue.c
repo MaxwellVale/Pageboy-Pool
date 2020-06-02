@@ -1,20 +1,27 @@
+#include <assert.h>
+#include <float.h>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
 #include "cue.h"
 
 const int CUE_WIDTH = 10;
 const int CUE_HEIGHT = 300;
 const int CUE_MASS = 171;
+const int BOX_VERTICES = 4;
 
 typedef struct cue {
     body_t *cue_body;
     double width;
     double height;
-} cue_t
+} cue_t;
 
 cue_t *cue_init(vector_t centroid) {
-    list_t *shape = cue_generate_points(vector_t{CUE_HEIGHT, CUE_WIDTH});
+    list_t *shape = cue_generate_points((vector_t){CUE_HEIGHT, CUE_WIDTH});
     rgb_color_t color = {0.0, 0.0, 0.0};
     char *info = "../assets/cue.png";
-    body_t *body = body_init(shape, CUE_MASS, color, info, (free_func_t)free);
+    body_t *body = body_init_with_info(shape, CUE_MASS, color, info, (free_func_t)free);
     body_set_centroid(body, centroid);
     cue_t *cue = malloc(sizeof(cue_t));
     assert(cue != NULL);
@@ -63,6 +70,5 @@ body_t * cue_get_body(cue_t *cue) {
 
 void cue_free(cue_t *cue) {
     body_free(cue->cue_body);
-    free(cue->image);
     free(cue);
 }

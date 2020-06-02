@@ -192,8 +192,8 @@ list_t *populate_scene(scene_t *scene) {
     //ADD 6 boxes for the pockets, rotate the corner boxes
     scene_add_pockets(scene);
     //add player
-    player_t *player1 = player_init("solid");
-    player_t *player2 = player_init("stripe");
+    player_t *player1 = player_init("solid", (vector_t){0,0}, "Player1");
+    player_t *player2 = player_init("stripe", (vector_t){0,0}, "Player2");
     scene_add_player(scene, player1);
     scene_add_player(scene, player2);
     //list_t *points = generate_box_points((vector_t){BOX_WIDTH, BOX_HEIGHT});
