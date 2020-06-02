@@ -1,9 +1,12 @@
 #include <math.h>
 #include <stdbool.h>
+#include <SDL2/SDL.h>
+#include <SDL2/SDL2_gfxPrimitives.h>
+#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_ttf.h>
 #include "mouse.h"
 #include "ball.h"
 #include "cue.h"
-#include "sdl_wrapper.c"
 
 const double DISTANCE = 5;
 const double VEL_SCALAR = 220;

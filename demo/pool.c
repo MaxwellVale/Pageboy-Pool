@@ -23,11 +23,7 @@ const int NUM_ROWS = 3;
 const int BOX_WIDTH = (MAX_Y - OBJ_SPACING*(NUM_COLS+1)) / NUM_COLS;
 const int BOX_HEIGHT = BOX_WIDTH / 3;
 const int BALL_RADIUS = BOX_HEIGHT / 2;
-const int BALL_VERTICES = 1000;
-const int CUE_WIDTH = 300;
-const int CUE_HEIGHT = 10;
-const int CUE_MASS = 171;
-const int BOX_VERTICES = 4;
+const int STICK_HEIGHT = 10;
 const double BOX_MASS = INFINITY;
 const int BALL_INDEX = 9;
 const int NUM_BALLS = 16;
@@ -168,7 +164,7 @@ void scene_add_pockets(scene_t *scene) {
 
 void scene_add_cue(scene_t *scene, rgb_color_t col) {
     body_t *cueball = ball_get_body((ball_t *)list_get(scene_get_balls(scene), 0));
-    vector_t coords = vec_subtract(body_get_centroid(cueball), (vector_t){BALL_RADIUS*2 + .5*CUE_HEIGHT, 0});
+    vector_t coords = vec_subtract(body_get_centroid(cueball), (vector_t){BALL_RADIUS*2 + .5*STICK_HEIGHT, 0});
     cue_t *cue = cue_init(coords);
     scene_add_body(scene, cue_get_body(cue));
 
