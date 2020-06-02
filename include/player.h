@@ -25,6 +25,8 @@ void player_set_foul(player_t *player, int new_foul);
 
 char *player_get_info(player_t *player);
 
+char *player_get_name(player_t *player);
+
 int player_foul(player_t *player);
 
 void player_free (player_t *player);

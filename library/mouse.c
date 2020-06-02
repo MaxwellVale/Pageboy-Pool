@@ -12,13 +12,14 @@ void mouse_handle_firing(key_event_type_t type, body_t *cue, ball_t *cueball) {
     // if mouse moving, rotate cue appropriately
     if (type == SDL_MOUSEMOTION) {
         //Get mouse position
-        double x, y;
-        SDL_GetMouseState((int)&x, (int)&y);
+        int x, y;
+        SDL_GetMouseState(&x, &y);
 
-        double opposite = body_get_centroid(ball_get_body(cueball)).y - y;
-        double hypotenuse = sqrt((body_get_centroid(ball_get_body(cueball)).x - x) *
-                                (body_get_centroid(ball_get_body(cueball)).x - x) +
-                                (ball_get_body(cueball)).y - y) * (ball_get_body(cueball)).y - y));
+        double opposite = body_get_centroid(ball_get_body(cueball)).y - (double)y;
+        double hypotenuse = sqrt((body_get_centroid(ball_get_body(cueball)).x - (double)x) *
+                                (body_get_centroid(ball_get_body(cueball)).x - (double)x) +
+                                (body_get_centroid(ball_get_body(cueball)).y - (double)y) *
+                                (body_get_centroid(ball_get_body(cueball)).y - (double)y));
         double angle = (asin(opposite / hypotenuse));
 
         if (x > body_get_centroid(ball_get_body(cueball)).x && y < body_get_centroid(ball_get_body(cueball)).y) {
@@ -29,44 +30,45 @@ void mouse_handle_firing(key_event_type_t type, body_t *cue, ball_t *cueball) {
             angle += M_PI;
         }
 
-        body_set_rotation_about_point(cue, angle, body_get_centroid(cueball);
+        body_set_rotation_about_point(cue, angle, body_get_centroid(ball_get_body(cueball)));
     }
     // if mouse pressed, move cue back
     else if (type == SDL_MOUSEBUTTONDOWN) {
-        double angle = (body_get_angle(cue_get_body(cue));
+        double angle = body_get_angle(cue);
 
         double dx = DISTANCE * (cos(angle));
         double dy = DISTANCE * (sin(angle));
 
-        body_translate(cue, vector_t{dx, dy});
+        body_translate(cue, (vector_t){dx, dy});
     }
     // if mouse released, move cue with velocity
     else if (type == SDL_MOUSEBUTTONUP) {
+        double angle = body_get_angle(cue);
         double dx = -1 * VEL_SCALAR * (cos(angle));
         double dy = -1 * VEL_SCALAR * (sin(angle));
 
-        body_set_velocity(cue, vector_t{dx,dy});
+        body_set_velocity(cue, (vector_t){dx,dy});
     }
 
 }
 
-void mouse_handle_placing (key_event_type_t type, body *cue, ball *cueball) {
+void mouse_handle_placing (key_event_type_t type, body_t *cue, ball_t *cueball) {
     if (type == SDL_MOUSEMOTION) {
         //Get mouse position
-        double x, y;
-        SDL_GetMouseState((int)&x, (int)&y);
-        body_set_centroid(ball_get_body(cueball), vector_t{x, y});
+        int x, y;
+        SDL_GetMouseState(&x, &y);
+        body_set_centroid(ball_get_body(cueball), (vector_t){(double)x, (double)y});
     }
     else if (type == SDL_MOUSEBUTTONDOWN) {
         return;
     }
 }
 
-bool mouse_handle_button(type, list_t *box) {
+bool mouse_handle_button(key_event_type_t type, list_t *box) {
     if(type == SDL_MOUSEBUTTONDOWN) {
         //Get mouse position
-        double x, y;
-        SDL_GetMouseState((int)&x, (int)&y);
+        int x, y;
+        SDL_GetMouseState(&x, &y);
         //Check if mouse is in button
         bool inside = true;
 
@@ -75,7 +77,7 @@ bool mouse_handle_button(type, list_t *box) {
         double top = ((vector_t*)list_get(box, 0))[0].y;
         double bottom = ((vector_t*)list_get(box, 2))[0].y;
 
-        if (x < left || x > right|| y < bottom || y > top) {
+        if ((double)x < left || (double)x > right|| (double)y < bottom || (double)y > top) {
            inside = false;
         }
         return inside;
@@ -85,9 +87,9 @@ bool mouse_handle_button(type, list_t *box) {
 
 void mouse_handle_menu (key_event_type_t type, list_t *box1, list_t *box2) {
     if (mouse_handle_button(type, box1)) {
-        //go to game state singleplayer
+        //go to game type singleplayer
     }
     if (mouse_handle_button(type, box2)) {
-        //go to game state multiplayer
+        //go to game type multiplayer
     }
 }

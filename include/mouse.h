@@ -5,6 +5,7 @@
 #include "vector.h"
 #include "body.h"
 #include "ball.h"
+#include "sdl_wrapper.h"
 
 void mouse_handle_firing(key_event_type_t type, body_t *cue, ball_t *cueball);
 
