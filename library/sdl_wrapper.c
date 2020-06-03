@@ -121,6 +121,11 @@ void sdl_init(vector_t min, vector_t max) {
     center = vec_multiply(0.5, vec_add(min, max));
     max_diff = vec_subtract(max, center);
     SDL_Init(SDL_INIT_EVERYTHING);
+    if (TTF_Init() == -1)
+    {
+        printf("TTF_Init: %s\n", TTF_GetError());
+        exit(2);
+    }
     window = SDL_CreateWindow(
         WINDOW_TITLE,
         SDL_WINDOWPOS_CENTERED,
@@ -132,7 +137,12 @@ void sdl_init(vector_t min, vector_t max) {
     renderer = SDL_CreateRenderer(window, -1, 0);
     textures = list_init(15, NULL);
     surfaces = list_init(15, NULL);
-    comic_sans = TTF_OpenFont("../assets/comic.ttf", 18);
+    comic_sans = TTF_OpenFont("./assets/comic.ttf", 18);
+    if (!comic_sans)
+    {
+        printf("TTF_OpenFont: %s\n", TTF_GetError());
+        // handle error
+    }
 }
 
 bool sdl_is_done(scene_t *scene) {
@@ -207,6 +217,7 @@ void sdl_draw_polygon(list_t *points, rgb_color_t color) {
 //coords is center of image
 void sdl_draw_image(const char *file, vector_t coords) {
     SDL_Texture *img = IMG_LoadTexture(renderer, file);
+    assert(img != NULL);
     int w, h;
     SDL_QueryTexture(img, NULL, NULL, &w, &h);
     SDL_Rect rect;
@@ -231,6 +242,8 @@ void sdl_draw_text(const char *text, vector_t coords) {
     rect.x = coords.x;
     rect.y = coords.y;
     SDL_RenderCopy(renderer, texture, NULL, &rect);
+    assert(surface != NULL);
+    assert(texture != NULL);
     list_add(textures, texture);
     list_add(surfaces, surface);
 }
@@ -266,11 +279,11 @@ void sdl_show(void) {
 void sdl_clear_images() {
     //destroy surfaces
     for (size_t i = 0; i < list_size(surfaces); i++) {
-        SDL_FreeSurface((SDL_Surface *) list_get(surfaces, i));
+        SDL_FreeSurface((SDL_Surface *) list_remove(surfaces, i));
     }
     //destroy textures
     for (size_t i = 0; i < list_size(textures); i++) {
-        SDL_DestroyTexture((SDL_Texture *) list_get(textures, i));
+        SDL_DestroyTexture((SDL_Texture *) list_remove(textures, i));
     }
 }
 
