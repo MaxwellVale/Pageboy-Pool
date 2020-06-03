@@ -124,10 +124,10 @@ void scene_add_balls(scene_t *scene, vector_t cue_start, vector_t ball_start) {
 
     float rand_swaps = ((((float)rand() / RAND_MAX) * (NUM_BALLS + 1)));
     for (size_t m = 0; m < rand_swaps; m++) {
-        size_t rand1 = (size_t)((((float)rand() / RAND_MAX) * (NUM_BALLS))+1);
-        size_t rand2 = (size_t)((((float)rand() / RAND_MAX) * (NUM_BALLS))+1);
+        size_t rand1 = (size_t)((((float)rand() / RAND_MAX) * (NUM_BALLS - 1))+1);
+        size_t rand2 = (size_t)((((float)rand() / RAND_MAX) * (NUM_BALLS - 1))+1);
         while (rand2 == rand1) {
-            rand2 = (size_t)((((float)rand() / RAND_MAX) * (NUM_BALLS))+1);
+            rand2 = (size_t)((((float)rand() / RAND_MAX) * (NUM_BALLS - 1))+1);
         }
         body_t *r1_body = ball_get_body(list_get(balls, rand1));
         body_t *r2_body = ball_get_body(list_get(balls, rand2));
@@ -142,7 +142,6 @@ void scene_add_balls(scene_t *scene, vector_t cue_start, vector_t ball_start) {
             cent_ball_num = ball_get_num(list_get(balls, rand2));
         }
     }
-
     body_t *cent_body = ball_get_body(list_get(balls, cent_ball_num));
     body_t *eight_ball = ball_get_body(list_get(balls, 8));
     vector_t eight_ball_cent = body_get_centroid(eight_ball);

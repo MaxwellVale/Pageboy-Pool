@@ -22,9 +22,11 @@ ball_t *ball_init(int number, vector_t centroid) {
     //use other constructer with no info or info_freer
     list_t *shape = make_ball_shape(RADIUS);
     rgb_color_t color = {0.0, 0.0, 0.0};
-    char num_str[(int)((ceil(log10(number))+1)*sizeof(char))];
+    char *num_str = malloc((int)((ceil((number + 1) / 10.0)) + 1)*sizeof(char));
+    assert(num_str != NULL);
     sprintf(num_str, "%d", number);
-    char *info = "../assets/ball";
+    // can make the size of info more specific to save space
+    char info[50] = "../assets/ball";
     strcat(info, num_str);
     strcat(info, ".png");
     body_t *body = body_init_with_info(shape, BALL_MASS, color, info, (free_func_t)free);
@@ -39,6 +41,7 @@ ball_t *ball_init(int number, vector_t centroid) {
     else {
         ball->solid = 0;
     }
+    free(num_str);
     return ball;
 }
 

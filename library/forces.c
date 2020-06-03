@@ -170,6 +170,7 @@ double get_length(vector_t v)
 
 void collision(void *aux)
 {
+    printf("collision forcer called\n");
     force_bodies_t *fb = aux;
     body_t *b1 = list_get(fb->bodies, 0);
     body_t *b2 = list_get(fb->bodies, 1);
@@ -177,7 +178,6 @@ void collision(void *aux)
     list_t *s2 = body_get_shape(b2);
     //if the two bodies collide, call the collision handler
     collision_info_t col = find_collision(s1, s2);
-
     if (col.collided && !(fb->collided))
     {
         ((collision_handler_t)fb->handler)(b1, b2, col.axis, fb->aux);
@@ -332,6 +332,7 @@ void create_physics_collision_with_translation(scene_t *scene, double elasticity
 
 void ideal_friction(void *aux)
 {
+    printf("Friction forcer was called!\n");
     force_bodies_t *fb = aux;
     double mug = fb->force_const;
     body_t *body = list_get(fb->bodies, 0);
@@ -339,8 +340,6 @@ void ideal_friction(void *aux)
     vector_t friction = vec_multiply(mass * mug, body_get_velocity(body));
     body_add_force(body, vec_negate(friction)); //friction acts opposite to the direction of motion
 }
-
-// NEED TO INCLUDE THE CUTOFF VELOCITY THING SOMEHOW -> this should probably be added to the body tick function
 
 void create_ideal_friction(scene_t *scene, double mug, body_t *body)
 {

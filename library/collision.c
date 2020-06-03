@@ -80,5 +80,6 @@ collision_info_t find_collision(list_t *shape1, list_t *shape2) {
     check_overlap(collision, shape1, shape2, axes2, overlap);
     list_free(axes1);
     list_free(axes2);
+    printf("got here\n");
     return *collision;
 }
