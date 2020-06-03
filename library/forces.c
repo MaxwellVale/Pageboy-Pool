@@ -170,7 +170,6 @@ double get_length(vector_t v)
 
 void collision(void *aux)
 {
-    printf("collision forcer called\n");
     force_bodies_t *fb = aux;
     body_t *b1 = list_get(fb->bodies, 0);
     body_t *b2 = list_get(fb->bodies, 1);
@@ -332,7 +331,6 @@ void create_physics_collision_with_translation(scene_t *scene, double elasticity
 
 void ideal_friction(void *aux)
 {
-    printf("Friction forcer was called!\n");
     force_bodies_t *fb = aux;
     double mug = fb->force_const;
     body_t *body = list_get(fb->bodies, 0);

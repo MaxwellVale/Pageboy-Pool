@@ -4,20 +4,20 @@
 #include <assert.h>
 
 vector_t project_shape(list_t *shape, vector_t axis_before_normalized, list_t *axes) {
-    vector_t axis = vec_normalize(axis_before_normalized);
-    double min = vec_dot(axis, ((vector_t*)list_get(shape, 0))[0]);
-    double max = min;
-    for (size_t i = 1; i < list_size(shape); i++) {
-      double p = vec_dot(axis, ((vector_t*)list_get(shape, i))[0]);
-      if (p < min) {
-        min = p;
-      }
-      else if (p > max) {
-        max = p;
-      }
+  vector_t axis = vec_normalize(axis_before_normalized);
+  double min = vec_dot(axis, ((vector_t*)list_get(shape, 0))[0]);
+  double max = min;
+  for (size_t i = 1; i < list_size(shape); i++) {
+    double p = vec_dot(axis, ((vector_t*)list_get(shape, i))[0]);
+    if (p < min) {
+      min = p;
     }
-    vector_t proj = {min, max};
-    return proj;
+    else if (p > max) {
+      max = p;
+    }
+  }
+  vector_t proj = {min, max};
+  return proj;
 }
 
 double get_overlap(vector_t p1, vector_t p2) {
@@ -80,6 +80,5 @@ collision_info_t find_collision(list_t *shape1, list_t *shape2) {
     check_overlap(collision, shape1, shape2, axes2, overlap);
     list_free(axes1);
     list_free(axes2);
-    printf("got here\n");
     return *collision;
 }

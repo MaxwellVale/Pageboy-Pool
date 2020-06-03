@@ -30,12 +30,14 @@ const int NUM_BALLS = 16;
 const double WALL_ELASTICITY = 0.8;
 const double BALL_ELASTICITY = 0.92;
 const double FRICTION_CONST = 9.8*0.25;
+const int WALL_POINTS = 6;
 const vector_t LEFT_WALL[] = {{297, 388}, {301, 388}, {309, 379}, {309, 125}, {299, 115}, {297, 115}};
 const vector_t RIGHT_WALL[] = {{948, 387}, {943, 387}, {935, 376}, {935, 127}, {944, 116}, {948, 116}};
 const vector_t TOP_LEFT_WALL[] = {{322, 414}, {322, 410}, {332, 402}, {601, 402}, {605, 410}, {605, 414}};
 const vector_t TOP_RIGHT_WALL[] = {{639, 414}, {639, 410}, {643, 402}, {914, 402}, {922, 409}, {922, 413}};
 const vector_t BOTTOM_LEFT_WALL[] = {{321, 93}, {330, 101}, {599, 101}, {604, 92}, {604, 89}, {321, 89}};
 const vector_t BOTTOM_RIGHT_WALL[] = {{639, 92}, {646, 101}, {913, 101}, {923, 93}, {923, 90}, {639, 90}};
+const int POCKET_POINTS = 3;
 const vector_t TOP_LEFT_POCKET[] = {{298, 393}, {317, 412}, {297, 394}};
 const vector_t TOP_RIGHT_POCKET[] = {{926, 411}, {945, 381}, {941, 408}};
 const vector_t BOTTOM_LEFT_POCKET[] = {{315, 89}, {295, 109}, {295, 112}};
@@ -52,8 +54,7 @@ const vector_t PLAYER_1_BALL_RACK = {50, 325};
 const vector_t PLAYER_2_BALL_RACK = {50, 118};
 const int BALL_RACK_SPACING = 3;
 
-void scene_add_wall(scene_t *scene, const vector_t coords[]) {
-    int elements = (sizeof(coords) / sizeof(coords[0]));
+void scene_add_wall(scene_t *scene, const vector_t coords[], int elements) {
     list_t *points = list_init(elements, (free_func_t) free);
     for (size_t i = 0; i < elements; i++) {
         vector_t *vec = malloc(sizeof(vector_t));
@@ -153,12 +154,12 @@ void scene_add_balls(scene_t *scene, vector_t cue_start, vector_t ball_start) {
 
 void scene_add_pockets(scene_t *scene) {
     //adds bodies that the balls can collide with in the pockets
-    scene_add_wall(scene, TOP_LEFT_POCKET);
-    scene_add_wall(scene, TOP_POCKET);
-    scene_add_wall(scene, TOP_RIGHT_POCKET);
-    scene_add_wall(scene, BOTTOM_RIGHT_POCKET);
-    scene_add_wall(scene, BOTTOM_POCKET);
-    scene_add_wall(scene, BOTTOM_LEFT_POCKET);
+    scene_add_wall(scene, TOP_LEFT_POCKET, POCKET_POINTS);
+    scene_add_wall(scene, TOP_POCKET, POCKET_POINTS);
+    scene_add_wall(scene, TOP_RIGHT_POCKET, POCKET_POINTS);
+    scene_add_wall(scene, BOTTOM_RIGHT_POCKET, POCKET_POINTS);
+    scene_add_wall(scene, BOTTOM_POCKET, POCKET_POINTS);
+    scene_add_wall(scene, BOTTOM_LEFT_POCKET, POCKET_POINTS);
 }
 
 void scene_add_cue(scene_t *scene, rgb_color_t col) {
@@ -177,12 +178,12 @@ void scene_add_cue(scene_t *scene, rgb_color_t col) {
 
 void populate_scene(scene_t *scene) {
     //add walls
-    scene_add_wall(scene, TOP_LEFT_WALL);
-    scene_add_wall(scene, TOP_RIGHT_WALL);
-    scene_add_wall(scene, BOTTOM_LEFT_WALL);
-    scene_add_wall(scene, BOTTOM_RIGHT_WALL);
-    scene_add_wall(scene, LEFT_WALL);
-    scene_add_wall(scene, RIGHT_WALL);
+    scene_add_wall(scene, TOP_LEFT_WALL, WALL_POINTS);
+    scene_add_wall(scene, TOP_RIGHT_WALL, WALL_POINTS);
+    scene_add_wall(scene, BOTTOM_LEFT_WALL, WALL_POINTS);
+    scene_add_wall(scene, BOTTOM_RIGHT_WALL, WALL_POINTS);
+    scene_add_wall(scene, LEFT_WALL, WALL_POINTS);
+    scene_add_wall(scene, RIGHT_WALL, WALL_POINTS);
 
     //ADD 6 boxes for the pockets, rotate the corner boxes
     scene_add_pockets(scene);

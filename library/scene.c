@@ -140,13 +140,9 @@ void scene_add_ball_list(scene_t *scene, list_t *balls) {
 
 void scene_tick(scene_t *scene, double dt) {
     //apply all forces in the scene
-    //printf("%zu\n", list_size(scene->forces));
     for (size_t j = 0; j < list_size(scene->forces); j++) {
-        //printf("%zu\n", j);
         force_struct_t *fstruct = list_get(scene->forces, j);
-        //printf("got here\n");
         (fstruct->force)(fstruct->arg);
-        //printf("Force applied!\n");
     }
     // tick each body in the scene
     for (size_t i = 0; i < scene_bodies(scene); i++) {
