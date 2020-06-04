@@ -28,6 +28,7 @@ cue_t *cue_init(vector_t centroid) {
     cue->cue_body = body;
     cue->width = CUE_WIDTH;
     cue->height = CUE_HEIGHT;
+    return cue;
 }
 
 list_t *cue_generate_points(vector_t dimensions) {
