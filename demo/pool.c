@@ -15,7 +15,7 @@
 
 const int MIN_Y = 0;
 const int MIN_X = 0;
-const int MAX_Y = 1000;
+const int MAX_Y = 500;
 const int MAX_X = 2*MAX_Y;
 const int OBJ_SPACING = 10;
 const int NUM_COLS = 10;
@@ -61,7 +61,7 @@ void scene_add_wall(scene_t *scene, const vector_t coords[], int elements) {
         vec[0] = coords[i];
         list_add(points, vec);
     }
-    body_t *wall = body_init(points, DBL_MAX, (rgb_color_t) {0,0,0});
+    body_t *wall = body_init_with_info(points, DBL_MAX, (rgb_color_t) {0,0,0}, "test", (free_func_t)free);
     scene_add_body(scene, wall);
 }
 
@@ -97,8 +97,8 @@ void scene_add_balls(scene_t *scene, vector_t cue_start, vector_t ball_start) {
     double radius = ball_get_radius(list_get(balls, 0));
     vector_t curr = ball_start;
     list_add(balls, ball_init(1, ball_start));
-    double x_inc = cos(M_PI/6)*radius;
-    double y_inc = sin(M_PI/6)*radius;
+    double x_inc = sin(M_PI/6)*2*radius;
+    double y_inc = cos(M_PI/6)*2*radius;
     curr = vec_add(curr, (vector_t){x_inc, y_inc});
     vector_t loc = curr;
     for (size_t i = 2; i < 4; i++) {
@@ -150,6 +150,7 @@ void scene_add_balls(scene_t *scene, vector_t cue_start, vector_t ball_start) {
     body_set_centroid(cent_body, eight_ball_cent);
 
     scene_add_ball_collisions(scene, balls);
+    //scene_add_ball_list(scene, balls);
 }
 
 void scene_add_pockets(scene_t *scene) {
@@ -197,7 +198,7 @@ void populate_scene(scene_t *scene) {
     vector_t cue_ball_start_coords = {400,200};
     scene_add_balls(scene, cue_ball_start_coords, FIRST_BALL_COORDS);
 
-    //scene_add_ball_list(scene, balls);
+
 
 
     //scene_add_cue(scene);

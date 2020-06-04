@@ -52,6 +52,9 @@ void scene_switch_turn (scene_t *scene);
 
 list_t *scene_get_balls (scene_t *scene);
 
+void scene_add_ball_list(scene_t *scene, list_t *balls);
+
+
 /**
  * Releases memory allocated for a given scene
  * and all the bodies and force creators it contains.

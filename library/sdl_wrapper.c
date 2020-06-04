@@ -216,6 +216,7 @@ void sdl_draw_polygon(list_t *points, rgb_color_t color) {
 
 //coords is center of image
 void sdl_draw_image(const char *file, vector_t coords) {
+    printf("filename: %s\n", file);
     SDL_Texture *img = IMG_LoadTexture(renderer, file);
     assert(img != NULL);
     int w, h;
@@ -224,7 +225,7 @@ void sdl_draw_image(const char *file, vector_t coords) {
     rect.w = w;
     rect.h = h;
     rect.x = coords.x - w/2;
-    rect.y = coords.y + h/2;
+    rect.y = coords.y - h/2;
     SDL_RenderCopy(renderer, img, NULL, &rect);
     list_add(textures, img);
 }
@@ -232,7 +233,7 @@ void sdl_draw_image(const char *file, vector_t coords) {
 //coords is top left corner of text
 void sdl_draw_text(const char *text, vector_t coords) {
     SDL_Color black = {0,0,0};
-    SDL_Surface *surface = TTF_RenderText_Solid(comic_sans, text, black);
+    SDL_Surface *surface = TTF_RenderText_Shaded(comic_sans, text, black, black);
     SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, surface);
     int w, h;
     SDL_QueryTexture(texture, NULL, NULL, &w, &h);
@@ -292,24 +293,34 @@ void sdl_render_scene(scene_t *scene) {
     size_t body_count = scene_bodies(scene);
     //draw background based on game state
     if (scene_get_state(scene) != MENU) {
-        sdl_draw_image("../assets/game_background.png", get_window_center());
+        sdl_draw_image("./assets/game_background.png", get_window_center());
     }
     else {
-        sdl_draw_image("../assets/menu_background.png", get_window_center());
+        sdl_draw_image("./assets/menu_background.png", get_window_center());
     }
     //draw objects as either polygons or images based on body info
     for (size_t i = 0; i < body_count; i++) {
         body_t *body = scene_get_body(scene, i);
-        if (body_get_info(body) != NULL) {
-            char *filename = (char *) body_get_info(body);
-            vector_t coords = body_get_centroid(body);
-            sdl_draw_image(filename, coords);
-        }
-        else {
+        if (body_get_info(body) == NULL) {
             list_t *shape = body_get_shape(body);
             sdl_draw_polygon(shape, body_get_color(body));
             list_free(shape);
         }
+        else if (strcmp((char *)body_get_info(body), "test") != 0) {
+            printf("%s\n", body_get_info(body));
+            char *filename = (char *) body_get_info(body);
+            vector_t coords = body_get_centroid(body);
+            sdl_draw_image(filename, coords);
+        }
+    }
+    printf("print\n");
+
+    for (size_t i = 0; i < 16; i++) {
+        body_t *body = ball_get_body(list_get(scene_get_balls(scene), i));
+        vector_t centroid = body_get_centroid(body);
+        printf("x= %f, y= %f\n", centroid.x, centroid.y);
+        char *info = (char *)body_get_info(body);
+        sdl_draw_image(info, centroid);
     }
     int turn = scene_get_turn(scene);
     int players = list_size(scene_get_players(scene));

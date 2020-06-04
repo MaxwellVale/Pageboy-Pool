@@ -20,7 +20,7 @@ typedef struct cue {
 cue_t *cue_init(vector_t centroid) {
     list_t *shape = cue_generate_points((vector_t){CUE_HEIGHT, CUE_WIDTH});
     rgb_color_t color = {0.0, 0.0, 0.0};
-    char *info = "../assets/cue.png";
+    char *info = "./assets/cue.png";
     body_t *body = body_init_with_info(shape, CUE_MASS, color, info, (free_func_t)free);
     body_set_centroid(body, centroid);
     cue_t *cue = malloc(sizeof(cue_t));

@@ -26,9 +26,12 @@ ball_t *ball_init(int number, vector_t centroid) {
     assert(num_str != NULL);
     sprintf(num_str, "%d", number);
     // can make the size of info more specific to save space
-    char info[50] = "./assets/ball";
+    char *info = malloc(50 * sizeof(char));
+    assert(info != NULL);
+    strcpy(info, "./assets/ball");
     strcat(info, num_str);
     strcat(info, ".png");
+    printf("%s\n", info);
     body_t *body = body_init_with_info(shape, BALL_MASS, color, info, (free_func_t)free);
     body_set_centroid(body, centroid);
     ball_t *ball = malloc(sizeof(ball_t));
