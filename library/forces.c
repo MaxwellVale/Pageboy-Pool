@@ -346,8 +346,13 @@ void ideal_friction(void *aux)
     double mug = fb->force_const;
     body_t *body = list_get(fb->bodies, 0);
     double mass = body_get_mass(body);
-    vector_t friction = vec_multiply(mass * mug, body_get_velocity(body));
-    body_add_force(body, vec_negate(friction)); //friction acts opposite to the direction of motion
+    if (vec_magnitude(body_get_velocity(body)) > 2.5) {
+        vector_t friction = vec_multiply(mass * mug, body_get_velocity(body));
+        body_add_force(body, vec_negate(friction)); //friction acts opposite to the direction of motion
+    }
+    else {
+        body_set_velocity(body, (vector_t) {0, 0});
+    }
 }
 
 void create_ideal_friction(scene_t *scene, double mug, body_t *body)
