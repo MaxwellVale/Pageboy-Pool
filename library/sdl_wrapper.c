@@ -335,7 +335,7 @@ void sdl_render_scene(scene_t *scene) {
     int turn = scene_get_turn(scene);
     int players = list_size(scene_get_players(scene));
     //render player 1 text
-    sdl_draw_player_info(scene_get_player(scene, turn), (vector_t) {42, 69 -2});
+    sdl_draw_player_info(scene_get_player(scene, turn), (vector_t) {42, 69 - 2});
     //render player 2 text
     int turn2 = (turn + 1) % players;
     sdl_draw_player_info(scene_get_player(scene, turn2), (vector_t) {42, 275});

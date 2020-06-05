@@ -158,6 +158,14 @@ void body_add_force(body_t *body, vector_t force);
 void body_add_impulse(body_t *body, vector_t impulse);
 
 /**
+ * Sets the impulse on a body to 0
+ * Needs this to handle translation after a collision
+ * 
+ * @param body a pointer to a body
+ */
+void body_reset_impulse(body_t *body);
+
+/**
  * Updates the body after a given time interval has elapsed.
  * Sets acceleration and velocity according to the forces and impulses
  * applied to the body during the tick.

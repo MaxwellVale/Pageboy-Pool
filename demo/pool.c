@@ -55,8 +55,8 @@ const vector_t MENU_BUTTON_1[] = {{267, 230}, {613, 230}, {613, 172}, {267, 172}
 const vector_t MENU_BUTTON_2[] = {{629, 230}, {975, 230}, {975, 172}, {629, 172}};
 const vector_t PLAYER_1_INFO_BUBBLE[] = {{29, 420}, {44, 434}, {227, 434}, {242, 420}, {242, 286}, {227, 271}, {44, 271}, {29, 286}};
 const vector_t PLAYER_2_INFO_BUBBLE[] = {{29, 212}, {44, 227}, {227, 227}, {242, 212}, {242, 79}, {227, 64}, {44, 64}, {29, 79}};
-const vector_t PLAYER_1_BALL_RACK = {50, 325};
-const vector_t PLAYER_2_BALL_RACK = {50, 118};
+const vector_t PLAYER_1_BALL_RACK = {55, 190};
+const vector_t PLAYER_2_BALL_RACK = {55, 400};
 const int BALL_RACK_SPACING = 3;
 
 void scene_add_wall(scene_t *scene, const vector_t coords[], int elements) {
@@ -228,8 +228,8 @@ void populate_scene(scene_t *scene) {
     //ADD 6 boxes for the pockets, rotate the corner boxes
     scene_add_pockets(scene);
     //add player
-    player_t *player1 = player_init("solid", (vector_t){0,0}, "Player1");
-    player_t *player2 = player_init("stripe", (vector_t){0,0}, "Player2");
+    player_t *player1 = player_init("solid", PLAYER_1_BALL_RACK, "Player1");
+    player_t *player2 = player_init("stripe", PLAYER_2_BALL_RACK, "Player2");
     scene_add_player(scene, player1);
     scene_add_player(scene, player2);
     //list_t *points = generate_box_points((vector_t){BOX_WIDTH, BOX_HEIGHT});

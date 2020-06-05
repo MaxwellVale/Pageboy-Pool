@@ -129,6 +129,10 @@ void body_add_impulse(body_t *body, vector_t impulse) {
     body->impulse = vec_add(body->impulse, impulse);
 }
 
+void body_reset_impulse(body_t *body) {
+    body->impulse = (vector_t) {0, 0};
+}
+
 void body_tick(body_t *body, double dt) {
     //printf("body body_tick\n");
     //if (body_get_info(body) != NULL && strcmp((char *)body_get_info(body), "./assets/ball0.png") != 0) {
