@@ -300,6 +300,10 @@ void update_game_state(scene_t *scene) {
                 scene_switch_turn(scene);
                 scene_set_state(scene, 2);
             }
+            //if ball sunk add cue back and set to firing mode
+            else if (player_get_turn_state(curr_player) == 2) {
+                scene_set_state(scene, 2);
+            }
             //eight ball sunk
             else if (player_get_turn_state(curr_player) == 3) {
                 printf("third if statement\n");
