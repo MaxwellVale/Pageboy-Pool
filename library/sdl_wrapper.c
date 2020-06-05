@@ -229,7 +229,7 @@ void sdl_draw_polygon(list_t *points, rgb_color_t color) {
 }
 
 //coords is center of image
-void sdl_draw_image(const char *file, vector_t coords, double angle) {
+void sdl_draw_image(const char *file, vector_t coords) {
     SDL_Texture *img = IMG_LoadTexture(renderer, file);
     assert(img != NULL);
     int w, h;
@@ -254,7 +254,7 @@ void sdl_draw_cue(const char *file, vector_t coords, double angle, vector_t cent
     rect.x = coords.x - w/2;
     rect.y = coords.y - h/2;
     double angle_deg = angle * 180 / M_PI;
-    SDL_Point pt = (SDL_Point) center;
+    SDL_Point pt = (SDL_Point){center.x, center.y};
     SDL_RenderCopyEx(renderer, img, NULL, &rect, angle_deg, &pt, SDL_FLIP_NONE);
     list_add(textures, img);
 }

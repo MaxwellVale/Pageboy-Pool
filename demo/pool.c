@@ -23,7 +23,7 @@ const int NUM_COLS = 10;
 const int NUM_ROWS = 3;
 const int BOX_WIDTH = (MAX_Y - OBJ_SPACING*(NUM_COLS+1)) / NUM_COLS;
 const int BOX_HEIGHT = BOX_WIDTH / 3;
-const int BALL_RADIUS = BOX_HEIGHT / 2;
+//const int BALL_RADIUS = BOX_HEIGHT / 2;
 const int CUE_WIDTH = 10;
 const int CUE_HEIGHT = 300;
 //171
@@ -197,8 +197,9 @@ void scene_add_pockets(scene_t *scene) {
 }
 
 void scene_add_cue(scene_t *scene, rgb_color_t col) {
-    body_t *cueball = ball_get_body((ball_t *)list_get(scene_get_balls(scene), 0));
-    vector_t coords = vec_subtract(body_get_centroid(cueball), (vector_t){BALL_RADIUS*2 + .5*CUE_HEIGHT, 0});
+    ball_t *cb = (ball_t *)list_get(scene_get_balls(scene), 0);
+    body_t *cueball = ball_get_body(cb);
+    vector_t coords = vec_subtract(body_get_centroid(cueball), (vector_t){ball_get_radius(cb)*2 + .5*CUE_HEIGHT, 0});
     list_t *shape = cue_generate_points((vector_t){CUE_HEIGHT, CUE_WIDTH});
     rgb_color_t color = {0.0, 0.0, 0.0};
     char *info = "./assets/cue.png";

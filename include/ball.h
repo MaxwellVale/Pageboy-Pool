@@ -15,6 +15,8 @@ list_t *make_ball_shape(double radius);
 
 double ball_get_radius(ball_t *ball);
 
+double ball_body_get_radius(body_t *ball);
+
 body_t *ball_get_body (ball_t *body);
 
 void ball_add_body (ball_t *ball, vector_t centroid);

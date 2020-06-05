@@ -90,12 +90,12 @@ collision_info_t find_collision_balls(body_t *ball1, body_t *ball2) {
     vector_t b2 = body_get_centroid(ball2);
     vector_t axis = vec_subtract(b2, b1);
     double dist = vec_magnitude(axis);
-    if (dist >= ball_get_radius(b1) + ball_get_radius(b2)) {
+    if (dist > (ball_body_get_radius(ball1) + ball_body_get_radius(ball2))) {
         collision->collided = false;
     }
     else {
         collision->collided = true;
         collision->axis = vec_normalize(axis);
     }
-    return collision;
+    return *collision;
 }
