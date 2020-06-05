@@ -30,11 +30,11 @@ const int CUE_HEIGHT = 300;
 const int CUE_MASS = 1000;
 const int BOX_VERTICES = 4;
 const double BOX_MASS = INFINITY;
-const int BALL_INDEX = 9;
+const int BALL_INDEX = 12;
 const int NUM_BALLS = 16;
 const double WALL_ELASTICITY = 0.8;
 const double BALL_ELASTICITY = 0.92;
-const double FRICTION_CONST = 9.8*0.25;
+const double FRICTION_CONST = 0.25;//9.8*0.25;
 const int WALL_POINTS = 6;
 const vector_t LEFT_WALL[] = {{297, 388}, {301, 388}, {309, 379}, {309, 125}, {299, 115}, {297, 115}};
 const vector_t RIGHT_WALL[] = {{948, 387}, {943, 387}, {935, 376}, {935, 127}, {944, 116}, {948, 116}};
@@ -66,7 +66,7 @@ void scene_add_wall(scene_t *scene, const vector_t coords[], int elements) {
         vec[0] = coords[i];
         list_add(points, vec);
     }
-    body_t *wall = body_init(points, DBL_MAX, (rgb_color_t) {0,0,0});
+    body_t *wall = body_init(points, BOX_MASS, (rgb_color_t) {0,0,0});
     scene_add_body(scene, wall);
 }
 
@@ -100,7 +100,7 @@ void scene_add_ball_collisions(scene_t *scene, list_t *balls) {
     for (int i = 0; i < list_size(balls); i++) {
         ball_t *curr_ball = (ball_t*)list_get(balls, i);
         body_t *curr_body = ball_get_body(curr_ball);
-        //create_ideal_friction(scene, FRICTION_CONST, curr_body);
+        create_ideal_friction(scene, FRICTION_CONST, curr_body);
         for (int j = 0; j < 4; j++) {
             body_t *wall = scene_get_body(scene, j);
             create_physics_collision(scene, WALL_ELASTICITY, curr_body, wall);
@@ -155,7 +155,7 @@ void scene_add_balls(scene_t *scene, vector_t cue_start, vector_t ball_start) {
     size_t cent_ball_num = 5;
     vector_t cent_loc = body_get_centroid(ball_get_body(list_get(balls, cent_ball_num)));
 
-    float rand_swaps = 0;//((((float)rand() / RAND_MAX) * (NUM_BALLS + 1)));
+    float rand_swaps = ((((float)rand() / RAND_MAX) * (NUM_BALLS + 1)));
     for (size_t m = 0; m < rand_swaps; m++) {
         size_t rand1 = (size_t)((((float)rand() / RAND_MAX) * (NUM_BALLS - 1))+1);
         size_t rand2 = (size_t)((((float)rand() / RAND_MAX) * (NUM_BALLS - 1))+1);

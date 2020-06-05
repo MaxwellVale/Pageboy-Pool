@@ -8,7 +8,7 @@
 #include "ball.h"
 
 const double RADIUS = 10.5;
-const int BALL_VERTICES = 1000;
+const int BALL_VERTICES = 50;
 const double BALL_MASS = 171; //in grams 171
 
 typedef struct ball {

@@ -62,7 +62,7 @@ void mouse_handle_placing (int type, ball_t *cueball, scene_t *scene) {
         SDL_GetMouseState(&x, &y);
         body_set_centroid(ball_get_body(cueball), (vector_t){(double)x, (double)y});
     }
-    else if (type == SDL_MOUSEBUTTONDOWN) {
+    else if (type == SDL_MOUSEBUTTONUP) {
         printf("set state\n");
         scene_set_state(scene, 2);
     }

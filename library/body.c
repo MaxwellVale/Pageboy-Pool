@@ -149,9 +149,9 @@ void body_tick(body_t *body, double dt) {
         // Minimum cutoff for body velocity in order to prevent bodies
         // experiencing friction to slow down forever. This makes them stop
         // after a certain threshold
-        // if (vec_magnitude(body->velocity) <= 0.25) {
-        //     body->velocity = (vector_t){0, 0};
-        // }
+        if (vec_magnitude(body->velocity) <= 0.25) {
+             body->velocity = (vector_t){0, 0};
+        }
     }
     body_translate(body, vec_multiply(dt, ave_vel));
     body->force = (vector_t){0, 0};
