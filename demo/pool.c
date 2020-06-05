@@ -101,11 +101,11 @@ void scene_add_ball_collisions(scene_t *scene, list_t *balls) {
         ball_t *curr_ball = (ball_t*)list_get(balls, i);
         body_t *curr_body = ball_get_body(curr_ball);
         create_ideal_friction(scene, FRICTION_CONST, curr_body);
-        for (int j = 0; j < 4; j++) {
+        for (int j = 0; j < 6; j++) {
             body_t *wall = scene_get_body(scene, j);
             create_physics_collision(scene, WALL_ELASTICITY, curr_body, wall);
         }
-        for (int l = 4; l < BALL_INDEX; l++) {
+        for (int l = 6; l < BALL_INDEX; l++) {
             // either use physics collision with removal or make a new physics collision to translate the pocketed ball
             body_t *pocket = scene_get_body(scene, l);
             if (i == 0) {
