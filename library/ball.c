@@ -9,7 +9,7 @@
 
 const double RADIUS = 10.5;
 const int BALL_VERTICES = 1000;
-const double BALL_MASS = 171; //in grams
+const double BALL_MASS = 171; //in grams 171
 
 typedef struct ball {
     body_t *body;
@@ -31,7 +31,6 @@ ball_t *ball_init(int number, vector_t centroid) {
     strcpy(info, "./assets/ball");
     strcat(info, num_str);
     strcat(info, ".png");
-    printf("%s\n", info);
     body_t *body = body_init_with_info(shape, BALL_MASS, color, info, (free_func_t)free);
     body_set_centroid(body, centroid);
     ball_t *ball = malloc(sizeof(ball_t));
@@ -78,7 +77,7 @@ void ball_add_body (ball_t *ball, vector_t centroid) {
 }
 
 void ball_free(ball_t *ball) {
-    body_free(ball->body);
+    //body_free(ball->body);
     free(ball);
 }
 

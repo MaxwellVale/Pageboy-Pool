@@ -31,6 +31,7 @@ typedef struct scene {
 } scene_t;
 
 
+
 void force_struct_free (force_struct_t *st);
 
 scene_t *scene_init(void) {
@@ -136,6 +137,9 @@ void scene_add_bodies_force_creator(scene_t *scene, force_creator_t forcer, void
 
 void scene_add_ball_list(scene_t *scene, list_t *balls) {
     scene->balls = balls;
+    for (int i = 0; i < list_size(balls); i++) {
+        list_add(scene->bodies, ball_get_body(list_get(balls, i)));
+    }
 }
 
 void scene_tick(scene_t *scene, double dt) {

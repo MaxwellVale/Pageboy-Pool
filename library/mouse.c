@@ -6,37 +6,36 @@
 #include <SDL2/SDL_ttf.h>
 #include "mouse.h"
 #include "ball.h"
-#include "cue.h"
 
-const double DISTANCE = 5;
-const double VEL_SCALAR = 220;
+const double DISTANCE = 100;
+const double VEL_SCALAR = 100;
 
-void mouse_handle_firing(key_event_type_t type, body_t *cue, ball_t *cueball) {
+void mouse_handle_firing(int type, body_t *cue, ball_t *cueball, scene_t *scene) {
     // if mouse moving, rotate cue appropriately
-    if (type == SDL_MOUSEMOTION) {
-        //Get mouse position
-        int x, y;
-        SDL_GetMouseState(&x, &y);
-
-        double opposite = body_get_centroid(ball_get_body(cueball)).y - (double)y;
-        double hypotenuse = sqrt((body_get_centroid(ball_get_body(cueball)).x - (double)x) *
-                                (body_get_centroid(ball_get_body(cueball)).x - (double)x) +
-                                (body_get_centroid(ball_get_body(cueball)).y - (double)y) *
-                                (body_get_centroid(ball_get_body(cueball)).y - (double)y));
-        double angle = (asin(opposite / hypotenuse));
-
-        if (x > body_get_centroid(ball_get_body(cueball)).x && y < body_get_centroid(ball_get_body(cueball)).y) {
-            angle += 2*M_PI;
-        }
-
-        else if (x < body_get_centroid(ball_get_body(cueball)).x) {
-            angle += M_PI;
-        }
-
-        body_set_rotation_about_point(cue, angle, body_get_centroid(ball_get_body(cueball)));
-    }
+    // if (type == SDL_MOUSEMOTION) {
+    //     //Get mouse position
+    //     int x, y;
+    //     SDL_GetMouseState(&x, &y);
+    //
+    //     double opposite = body_get_centroid(ball_get_body(cueball)).y - (double)y;
+    //     double hypotenuse = sqrt((body_get_centroid(ball_get_body(cueball)).x - (double)x) *
+    //                             (body_get_centroid(ball_get_body(cueball)).x - (double)x) +
+    //                             (body_get_centroid(ball_get_body(cueball)).y - (double)y) *
+    //                             (body_get_centroid(ball_get_body(cueball)).y - (double)y));
+    //     double angle = (asin(opposite / hypotenuse));
+    //
+    //     if (x > body_get_centroid(ball_get_body(cueball)).x && y < body_get_centroid(ball_get_body(cueball)).y) {
+    //         angle += 2*M_PI;
+    //     }
+    //
+    //     else if (x < body_get_centroid(ball_get_body(cueball)).x) {
+    //         angle += M_PI;
+    //     }
+    //
+    //     body_set_rotation_about_point(cue, angle, body_get_centroid(ball_get_body(cueball)));
+    // }
     // if mouse pressed, move cue back
-    else if (type == SDL_MOUSEBUTTONDOWN) {
+    if (type == SDL_MOUSEBUTTONDOWN) {
         double angle = body_get_angle(cue);
 
         double dx = DISTANCE * (cos(angle));
@@ -51,11 +50,12 @@ void mouse_handle_firing(key_event_type_t type, body_t *cue, ball_t *cueball) {
         double dy = -1 * VEL_SCALAR * (sin(angle));
 
         body_set_velocity(cue, (vector_t){dx,dy});
+        scene_set_state(scene, 3);
     }
 
 }
 
-void mouse_handle_placing (key_event_type_t type, body_t *cue, ball_t *cueball) {
+void mouse_handle_placing (int type, ball_t *cueball, scene_t *scene) {
     if (type == SDL_MOUSEMOTION) {
         //Get mouse position
         int x, y;
@@ -63,11 +63,12 @@ void mouse_handle_placing (key_event_type_t type, body_t *cue, ball_t *cueball) 
         body_set_centroid(ball_get_body(cueball), (vector_t){(double)x, (double)y});
     }
     else if (type == SDL_MOUSEBUTTONDOWN) {
-        return;
+        printf("set state\n");
+        scene_set_state(scene, 2);
     }
 }
 
-bool mouse_handle_button(key_event_type_t type, list_t *box) {
+bool mouse_handle_button(int type, list_t *box) {
     if(type == SDL_MOUSEBUTTONDOWN) {
         //Get mouse position
         int x, y;
@@ -88,7 +89,7 @@ bool mouse_handle_button(key_event_type_t type, list_t *box) {
     return false;
 }
 
-void mouse_handle_menu (key_event_type_t type, list_t *box1, list_t *box2) {
+void mouse_handle_menu (int type, list_t *box1, list_t *box2) {
     if (mouse_handle_button(type, box1)) {
         //go to game type singleplayer
     }

@@ -92,8 +92,6 @@ int player_foul(player_t *player) {
 }
 
 void player_free (player_t *player) {
-    free(player->info);
     list_free(player->balls);
-    free(player->name);
     free(player);
 }

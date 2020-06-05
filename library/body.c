@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include "body.h"
 #include "polygon.h"
+#include <string.h>
+#include <stdio.h>
 
 typedef struct body {
     list_t *shape;
@@ -72,6 +74,10 @@ vector_t body_get_velocity(body_t *body) {
     return body->velocity;
 }
 
+void body_set_angle(body_t *body, double angle) {
+    body->angle = angle;
+}
+
 double body_get_angle(body_t *body) {
     return body->angle;
 }
@@ -124,6 +130,11 @@ void body_add_impulse(body_t *body, vector_t impulse) {
 }
 
 void body_tick(body_t *body, double dt) {
+    //printf("body body_tick\n");
+    //if (body_get_info(body) != NULL && strcmp((char *)body_get_info(body), "./assets/ball0.png") != 0) {
+    //printf("ball x centroid: %f\n", body_get_centroid(body).x);
+    //printf("ball x velocity: %f\n", body_get_velocity(body).x);
+
     vector_t ave_vel = body->velocity;
     if (body->mass != DBL_MAX) {
         vector_t old_vel = body->velocity;
@@ -138,9 +149,9 @@ void body_tick(body_t *body, double dt) {
         // Minimum cutoff for body velocity in order to prevent bodies
         // experiencing friction to slow down forever. This makes them stop
         // after a certain threshold
-        if (vec_magnitude(body->velocity) <= 0.25) {
-            body->velocity = (vector_t){0, 0};
-        }
+        // if (vec_magnitude(body->velocity) <= 0.25) {
+        //     body->velocity = (vector_t){0, 0};
+        // }
     }
     body_translate(body, vec_multiply(dt, ave_vel));
     body->force = (vector_t){0, 0};

@@ -220,12 +220,16 @@ void create_destructive_collision(scene_t *scene, body_t *body1, body_t *body2)
 
 void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux)
 {
+    printf("collision\n");
     collision_values_t *cv = aux;
     double elasticity = cv->elasticity;
     list_t *bodies_for_removal = cv->to_remove;
     ball_t *ball = (ball_t *)cv->to_move;
     int spacing = cv->ball_spacing;
     scene_t *scene = cv->scene;
+
+    printf("vel1: %f\n", body_get_velocity(body1).x);
+    printf("vel2: %f\n", body_get_velocity(body2).x);
 
     double ua = vec_dot(body_get_velocity(body1), axis);
     double ub = vec_dot(body_get_velocity(body2), axis);
@@ -250,6 +254,10 @@ void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux)
     double impulse = mass_correction * (1 + elasticity) * (ub - ua);
     body_add_impulse(body1, vec_multiply(cv->scale + impulse, axis));
     body_add_impulse(body2, vec_multiply(-1 * (cv->scale + impulse), axis));
+    printf("impulse:%f\n", impulse);
+    printf("ub: %f, ua: %f\n", ub, ua);
+    printf("mass correction: %f\n", mass_correction);
+
 
     if (bodies_for_removal != NULL)
     {
@@ -304,6 +312,7 @@ void create_physics_collision(scene_t *scene, double elasticity, body_t *body1, 
 
 void create_physics_collision_with_removal(scene_t *scene, double elasticity, body_t *body1, body_t *body2, list_t *bodies, double scale)
 {
+    printf("physics collision\n");
     collision_values_t *cv = malloc(sizeof(collision_values_t));
     assert(cv != NULL);
     cv->elasticity = elasticity;

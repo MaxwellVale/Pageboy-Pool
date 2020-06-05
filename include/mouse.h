@@ -7,10 +7,10 @@
 #include "ball.h"
 #include "sdl_wrapper.h"
 
-void mouse_handle_firing(key_event_type_t type, body_t *cue, ball_t *cueball);
+void mouse_handle_firing(int type, body_t *cue, ball_t *cueball, scene_t *scene);
 
-void mouse_handle_placing (key_event_type_t type, body_t *cue, ball_t *cueball);
+void mouse_handle_placing (int type, ball_t *cueball, scene_t *scene);
 
-void mouse_handle_menu (key_event_type_t type, list_t *box1, list_t *box2);
+void mouse_handle_menu (int type, list_t *box1, list_t *box2);
 
 #endif // #ifndef __MOUSE_H__

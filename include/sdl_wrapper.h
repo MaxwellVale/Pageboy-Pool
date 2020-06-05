@@ -27,6 +27,7 @@ typedef enum {
     KEY_RELEASED
 } key_event_type_t;
 
+
 /**
  * A keypress handler.
  * When a key is pressed or released, the handler is passed its char value.
@@ -38,6 +39,9 @@ typedef enum {
  * @param held_time if a press event, the time the key has been held in seconds
  */
 typedef void (*key_handler_t)(char key, key_event_type_t type, double held_time, scene_t *scene);
+
+typedef void (*mouse_handler_t)(int type, scene_t *scene);
+
 
 /**
  * Initializes the SDL window and renderer.
@@ -112,6 +116,8 @@ void sdl_render_scene(scene_t *scene);
  * @param handler the function to call with each key press
  */
 void sdl_on_key(key_handler_t handler);
+
+void sdl_on_mouse(mouse_handler_t handler);
 
 /**
  * Gets the amount of time that has passed since the last time

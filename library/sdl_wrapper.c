@@ -41,6 +41,8 @@ list_t *surfaces;
  * The keypress handler, or NULL if none has been configured.
  */
 key_handler_t key_handler = NULL;
+
+mouse_handler_t mouse_handler = NULL;
 /**
  * SDL's timestamp when a key was last pressed or released.
  * Used to mesasure how long a key has been held.
@@ -137,7 +139,7 @@ void sdl_init(vector_t min, vector_t max) {
     renderer = SDL_CreateRenderer(window, -1, 0);
     textures = list_init(15, NULL);
     surfaces = list_init(15, NULL);
-    comic_sans = TTF_OpenFont("./assets/comic.ttf", 18);
+    comic_sans = TTF_OpenFont("./assets/comic.ttf", 24);
     if (!comic_sans)
     {
         printf("TTF_OpenFont: %s\n", TTF_GetError());
@@ -170,6 +172,18 @@ bool sdl_is_done(scene_t *scene) {
                     event->type == SDL_KEYDOWN ? KEY_PRESSED : KEY_RELEASED;
                 double held_time = (timestamp - key_start_timestamp) / MS_PER_S;
                 key_handler(key, type, held_time, scene);
+                break;
+            case SDL_MOUSEMOTION:
+                printf("case motion\n");
+                mouse_handler(SDL_MOUSEMOTION, scene);
+                break;
+            case SDL_MOUSEBUTTONUP:
+                printf("case up\n");
+                mouse_handler(SDL_MOUSEBUTTONUP, scene);
+                break;
+            case SDL_MOUSEBUTTONDOWN:
+                printf("case down\n");
+                mouse_handler(SDL_MOUSEBUTTONDOWN, scene);
                 break;
         }
     }
@@ -216,7 +230,6 @@ void sdl_draw_polygon(list_t *points, rgb_color_t color) {
 
 //coords is center of image
 void sdl_draw_image(const char *file, vector_t coords) {
-    printf("filename: %s\n", file);
     SDL_Texture *img = IMG_LoadTexture(renderer, file);
     assert(img != NULL);
     int w, h;
@@ -233,7 +246,7 @@ void sdl_draw_image(const char *file, vector_t coords) {
 //coords is top left corner of text
 void sdl_draw_text(const char *text, vector_t coords) {
     SDL_Color black = {0,0,0};
-    SDL_Surface *surface = TTF_RenderText_Shaded(comic_sans, text, black, black);
+    SDL_Surface *surface = TTF_RenderText_Blended(comic_sans, text, black);
     SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, surface);
     int w, h;
     SDL_QueryTexture(texture, NULL, NULL, &w, &h);
@@ -254,8 +267,8 @@ void sdl_draw_player_info(player_t *player, vector_t coords) {
     const char *name = player_get_name(player);
     const char *info = player_get_info(player);
     sdl_draw_text(name, coords);
-    sdl_draw_text(info, vec_add(coords, (vector_t) {0, -25}));
-    sdl_draw_text("Balls sunk:", vec_add(coords, (vector_t) {0, -50}));
+    sdl_draw_text(info, vec_add(coords, (vector_t) {0, 35}));
+    sdl_draw_text("Balls sunk:", vec_add(coords, (vector_t) {0, 70}));
 }
 
 void sdl_show(void) {
@@ -307,28 +320,25 @@ void sdl_render_scene(scene_t *scene) {
             list_free(shape);
         }
         else if (strcmp((char *)body_get_info(body), "test") != 0) {
-            printf("%s\n", body_get_info(body));
             char *filename = (char *) body_get_info(body);
             vector_t coords = body_get_centroid(body);
             sdl_draw_image(filename, coords);
         }
     }
-    printf("print\n");
 
     for (size_t i = 0; i < 16; i++) {
         body_t *body = ball_get_body(list_get(scene_get_balls(scene), i));
         vector_t centroid = body_get_centroid(body);
-        printf("x= %f, y= %f\n", centroid.x, centroid.y);
         char *info = (char *)body_get_info(body);
         sdl_draw_image(info, centroid);
     }
     int turn = scene_get_turn(scene);
     int players = list_size(scene_get_players(scene));
     //render player 1 text
-    sdl_draw_player_info(scene_get_player(scene, turn), (vector_t) {15, 650});
+    sdl_draw_player_info(scene_get_player(scene, turn), (vector_t) {42, 69 -2});
     //render player 2 text
     int turn2 = (turn + 1) % players;
-    sdl_draw_player_info(scene_get_player(scene, turn2), (vector_t) {15, 450});
+    sdl_draw_player_info(scene_get_player(scene, turn2), (vector_t) {42, 275});
     //clear textures and surfaces
     sdl_clear_images();
     sdl_show();
@@ -336,6 +346,10 @@ void sdl_render_scene(scene_t *scene) {
 
 void sdl_on_key(key_handler_t handler) {
     key_handler = handler;
+}
+
+void sdl_on_mouse(mouse_handler_t handler) {
+    mouse_handler = handler;
 }
 
 double time_since_last_tick(void) {

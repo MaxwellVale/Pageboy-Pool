@@ -76,6 +76,8 @@ vector_t body_get_centroid(body_t *body);
  */
 vector_t body_get_velocity(body_t *body);
 
+void body_set_angle(body_t *body, double angle);
+
 double body_get_angle(body_t *body);
 
 /**

@@ -22,7 +22,7 @@ STAFF_LIBS = test_util sdl_wrapper
 # List of C files in "libraries" that you will write
 STUDENT_LIBS = vector list \
 	collision body scene \
-	polygon forces star ball cue player mouse
+	polygon forces star ball player mouse
 
 STUDENT_TESTS = $(subst .c,, $(subst tests/student/,,$(wildcard tests/student/*.c)))
 
