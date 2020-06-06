@@ -368,7 +368,7 @@ void sdl_render_scene(scene_t *scene) {
             sdl_draw_polygon(shape, body_get_color(body));
             list_free(shape);*/
         }
-        else if (strcmp(info, "./assets/cue.png") != 0) {
+        else if (strcmp(info, "./assets/cue.png") == 0) {
             char *filename = (char *) body_get_info(body);
             vector_t coords = body_get_centroid(body);
             sdl_draw_cue(filename, coords, body_get_angle(body), cue_center);
