@@ -12,28 +12,28 @@ const double VEL_SCALAR = 100;
 
 void mouse_handle_firing(int type, body_t *cue, ball_t *cueball, scene_t *scene) {
     // if mouse moving, rotate cue appropriately
-    // if (type == SDL_MOUSEMOTION) {
-    //     //Get mouse position
-    //     int x, y;
-    //     SDL_GetMouseState(&x, &y);
-    //
-    //     double opposite = body_get_centroid(ball_get_body(cueball)).y - (double)y;
-    //     double hypotenuse = sqrt((body_get_centroid(ball_get_body(cueball)).x - (double)x) *
-    //                             (body_get_centroid(ball_get_body(cueball)).x - (double)x) +
-    //                             (body_get_centroid(ball_get_body(cueball)).y - (double)y) *
-    //                             (body_get_centroid(ball_get_body(cueball)).y - (double)y));
-    //     double angle = (asin(opposite / hypotenuse));
-    //
-    //     if (x > body_get_centroid(ball_get_body(cueball)).x && y < body_get_centroid(ball_get_body(cueball)).y) {
-    //         angle += 2*M_PI;
-    //     }
-    //
-    //     else if (x < body_get_centroid(ball_get_body(cueball)).x) {
-    //         angle += M_PI;
-    //     }
-    //
-    //     body_set_rotation_about_point(cue, angle, body_get_centroid(ball_get_body(cueball)));
-    // }
+    if (type == SDL_MOUSEMOTION) {
+        //Get mouse position
+        int x, y;
+        SDL_GetMouseState(&x, &y);
+
+        double opposite = body_get_centroid(ball_get_body(cueball)).y - (double)y;
+        double hypotenuse = sqrt((body_get_centroid(ball_get_body(cueball)).x - (double)x) *
+                                (body_get_centroid(ball_get_body(cueball)).x - (double)x) +
+                                (body_get_centroid(ball_get_body(cueball)).y - (double)y) *
+                                (body_get_centroid(ball_get_body(cueball)).y - (double)y));
+        double angle = (asin(opposite / hypotenuse));
+
+        if (x > body_get_centroid(ball_get_body(cueball)).x) { //&& y < body_get_centroid(ball_get_body(cueball)).y) {
+            angle = M_PI-angle;
+        }
+
+        //else if (x < body_get_centroid(ball_get_body(cueball)).x) {
+        angle += M_PI;
+        //}
+
+        body_set_rotation_about_point(cue, angle, body_get_centroid(ball_get_body(cueball)));
+    }
     // if mouse pressed, move cue back
     if (type == SDL_MOUSEBUTTONDOWN) {
         double angle = body_get_angle(cue);

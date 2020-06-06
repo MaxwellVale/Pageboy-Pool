@@ -118,6 +118,7 @@ void body_set_rotation(body_t *body, double angle) {
 void body_set_rotation_about_point(body_t *body, double angle, vector_t point) {
     double new_angle = angle - body->angle;
     polygon_rotate(body->shape, new_angle, point);
+    body->centroid = polygon_centroid(body->shape);
     body->angle = angle;
 }
 
