@@ -254,8 +254,12 @@ void sdl_draw_cue(const char *file, vector_t coords, double angle, vector_t cent
     rect.x = coords.x - w/2;
     rect.y = coords.y - h/2;
     double angle_deg = (double)((angle-M_PI) * 180.0) / M_PI;
-    //SDL_Point pt = (SDL_Point){center.x, center.y};
+    //SDL_Point pt = (SDL_Point){coords.x, coords.y};
+    //printf("angle: %f\n", angle_deg);
+    //printf("centroid: %d, %d\n", pt.x, pt.y);
+    //angle_deg
     SDL_RenderCopyEx(renderer, img, NULL, &rect, angle_deg, NULL, SDL_FLIP_NONE);
+    //printf("just drew cue\n");
     list_add(textures, img);
 }
 
