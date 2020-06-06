@@ -258,7 +258,6 @@ void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux)
     printf("ub: %f, ua: %f\n", ub, ua);
     printf("mass correction: %f\n", mass_correction);
 
-
     if (bodies_for_removal != NULL)
     {
         for (size_t i = 0; i < list_size(bodies_for_removal); i++)
@@ -274,27 +273,7 @@ void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux)
         {
             body_set_centroid(body1, (vector_t){150, 250});
             body_reset_impulse(body1);
-            body_set_velocity(body1, (vector_t) {0, 0});
-        }
-        else if (ball_get_num(ball) != 8)
-        {
-            int solid = ball_get_solid(ball);
-            for (size_t j = 0; j < list_size(players); j++)
-            {
-                player_t *player = (player_t *)list_get(players, j);
-                if ((strcmp(player_get_info(player),"solid") == 0 && solid == 1) || (strcmp(player_get_info(player), "stripe") == 0 && solid == 0))
-                {
-                    vector_t first_ball_coords = player_get_coords(player);
-                    printf("x: %f, y: %f\n", first_ball_coords.x, first_ball_coords.y);
-                    list_t *sunk = player_get_balls_sunk(player);
-                    // maybe get the ball size from the demo instead of this  MAGIC NUMBER OOOOOO
-                    int x_addition = (list_size(sunk) - 1) * (21 + spacing);
-                    vector_t new_coords = vec_add(first_ball_coords, (vector_t){x_addition, 0});
-                    body_set_centroid(body1, new_coords);
-                    body_reset_impulse(body1);
-                    body_set_velocity(body1, (vector_t){0, 0});
-                }
-            }
+            body_set_velocity(body1, (vector_t){0, 0});
         }
     }
 }
@@ -346,7 +325,7 @@ void ideal_friction(void *aux)
     double mug = fb->force_const;
     body_t *body = list_get(fb->bodies, 0);
     double mass = body_get_mass(body);
-    if (vec_magnitude(body_get_velocity(body)) > 2.5) {
+    if (vec_magnitude(body_get_velocity(body)) > 5) {
         vector_t friction = vec_multiply(mass * mug, body_get_velocity(body));
         body_add_force(body, vec_negate(friction)); //friction acts opposite to the direction of motion
     }
