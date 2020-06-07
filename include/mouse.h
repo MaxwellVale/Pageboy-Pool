@@ -7,7 +7,7 @@
 #include "ball.h"
 #include "sdl_wrapper.h"
 
-void mouse_handle_firing(int type, body_t *cue, ball_t *cueball, scene_t *scene);
+void mouse_handle_firing(int type, body_t *cue, ball_t *cueball, scene_t *scene, double held_time);
 
 void mouse_handle_placing (int type, ball_t *cueball, scene_t *scene);
 

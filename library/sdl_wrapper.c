@@ -48,6 +48,8 @@ mouse_handler_t mouse_handler = NULL;
  * Used to mesasure how long a key has been held.
  */
 uint32_t key_start_timestamp;
+
+uint32_t mouse_down_start_timestamp;
 /**
  * The value of clock() when time_since_last_tick() was last called.
  * Initially 0.
@@ -174,17 +176,30 @@ bool sdl_is_done(scene_t *scene) {
                 key_handler(key, type, held_time, scene);
                 break;
             case SDL_MOUSEMOTION:
-                printf("case motion\n");
-                mouse_handler(SDL_MOUSEMOTION, scene);
+                mouse_handler(SDL_MOUSEMOTION, scene, 0.0);
                 break;
             case SDL_MOUSEBUTTONUP:
-                printf("case up\n");
-                mouse_handler(SDL_MOUSEBUTTONUP, scene);
+            {
+                uint32_t timestamp = event->button.timestamp;
+
+                double held_time = (timestamp - mouse_down_start_timestamp) / MS_PER_S;
+                printf("mouse case up\n");
+                mouse_down_start_timestamp = 0;
+                mouse_handler(SDL_MOUSEBUTTONUP, scene, held_time);
                 break;
+            }
             case SDL_MOUSEBUTTONDOWN:
-                printf("case down\n");
-                mouse_handler(SDL_MOUSEBUTTONDOWN, scene);
+            {
+                uint32_t timestamp = event->button.timestamp;
+                double held_time = (timestamp - mouse_down_start_timestamp) / MS_PER_S;
+
+                if (mouse_down_start_timestamp == 0) {
+                    mouse_down_start_timestamp = timestamp;
+                }
+                printf("mouse case down\n");
+                mouse_handler(SDL_MOUSEBUTTONDOWN, scene, held_time);
                 break;
+            }
         }
     }
     free(event);

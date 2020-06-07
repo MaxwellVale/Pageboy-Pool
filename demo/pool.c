@@ -325,7 +325,7 @@ void update_game_state(scene_t *scene) {
     }
 }
 
-void on_mouse(int type, void *scene) {
+void on_mouse(int type, void *scene, double held_time) {
 
     int game_state = scene_get_state((scene_t *)scene);
     if (game_state == 0) {
@@ -338,7 +338,7 @@ void on_mouse(int type, void *scene) {
     else if (game_state == 2) {
         printf("number of balls!!! %zu\n", scene_bodies(scene));
         if (scene_bodies(scene) == 29) {
-            mouse_handle_firing(type, scene_get_body(scene, scene_bodies(scene)-1), (ball_t *)list_get(scene_get_balls(scene), 0), scene);
+            mouse_handle_firing(type, scene_get_body(scene, scene_bodies(scene)-1), (ball_t *)list_get(scene_get_balls(scene), 0), scene, held_time);
         }
     }
 }

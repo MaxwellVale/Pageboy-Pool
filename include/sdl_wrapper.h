@@ -40,7 +40,7 @@ typedef enum {
  */
 typedef void (*key_handler_t)(char key, key_event_type_t type, double held_time, scene_t *scene);
 
-typedef void (*mouse_handler_t)(int type, scene_t *scene);
+typedef void (*mouse_handler_t)(int type, scene_t *scene, double held_time);
 
 
 /**
