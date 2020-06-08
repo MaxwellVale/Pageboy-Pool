@@ -49,7 +49,7 @@ const vector_t BOTTOM_LEFT_POCKET[] = {{315, 89}, {295, 109}, {295, 112}};
 const vector_t BOTTOM_RIGHT_POCKET[] = {{930, 89}, {950, 109}, {944, 95}};
 const vector_t TOP_POCKET[] = {{606, 416}, {637, 416}, {622, 424}};
 const vector_t BOTTOM_POCKET[] = {{622, 80}, {609, 82}, {623, 72}, {635, 82}};
-const vector_t KITCHEN[] = {{462, 100}, {462, 400}, {328, 400}, {328, 100}};
+const vector_t KITCHEN[] = {{309, 101}, {463, 402}};
 const vector_t FIRST_BALL_COORDS = {778, 250};
 const vector_t MENU_BUTTON_1[] = {{267, 230}, {613, 230}, {613, 172}, {267, 172}};
 const vector_t MENU_BUTTON_2[] = {{629, 230}, {975, 230}, {975, 172}, {629, 172}};
@@ -340,7 +340,7 @@ void on_mouse(int type, void *scene, double held_time) {
     }
     else if (game_state == 1) {
         printf("on_mouse\n");
-        mouse_handle_placing(type, (ball_t *)list_get(scene_get_balls(scene), 0), scene);
+        mouse_handle_placing(type, (ball_t *)list_get(scene_get_balls(scene), 0), scene, KITCHEN);
     }
     else if (game_state == 2) {
         printf("number of balls!!! %zu\n", scene_bodies(scene));

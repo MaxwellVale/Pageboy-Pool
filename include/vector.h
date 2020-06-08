@@ -111,4 +111,14 @@ double vec_magnitude(vector_t v);
  */
 vector_t vec_normalize(vector_t v);
 
+/**
+ * Checks if a vector is within a certain area
+ * 
+ * @param v the vector whose position is being checked
+ * @param min minimum vector
+ * @param max maximum vector
+ * @return true if vector is within the area, false if not
+ */
+bool vec_within(vector_t v, vector_t min, vector_t max);
+
 #endif // #ifndef __VECTOR_H__

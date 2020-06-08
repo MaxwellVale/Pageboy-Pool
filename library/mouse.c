@@ -54,8 +54,18 @@ void mouse_handle_firing(int type, body_t *cue, ball_t *cueball, scene_t *scene,
     }
 
 }
+ // 
+bool mouse_within(vector_t min, vector_t max) {
+    int x, y;
+    SDL_GetMouseState(&x, &y);
+    if (x > min.x && x < max.x && y > min.y && y < max.y) {
+        return true;
+    }
+    return false;
+}
 
-void mouse_handle_placing (int type, ball_t *cueball, scene_t *scene) {
+void mouse_handle_placing (int type, ball_t *cueball, scene_t *scene, const vector_t *area) {
+
     if (type == SDL_MOUSEMOTION) {
         //Get mouse position
         int x, y;
@@ -63,8 +73,15 @@ void mouse_handle_placing (int type, ball_t *cueball, scene_t *scene) {
         body_set_centroid(ball_get_body(cueball), (vector_t){(double)x, (double)y});
     }
     else if (type == SDL_MOUSEBUTTONUP) {
-        printf("set state\n");
-        scene_set_state(scene, 2);
+        double radius = ball_get_radius(cueball);
+        vector_t min = vec_add(area[0], (vector_t){radius, radius});
+        vector_t max = vec_subtract(area[1], (vector_t){0, radius});
+        vector_t centroid = body_get_centroid(ball_get_body(cueball));
+        if (mouse_within(min, max) && vec_within(centroid, min, max)) {
+            // maybe change the arguments to take in the min and max vector
+            printf("set state\n");
+            scene_set_state(scene, 2);
+        }
     }
 }
 

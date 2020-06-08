@@ -9,8 +9,10 @@
 
 void mouse_handle_firing(int type, body_t *cue, ball_t *cueball, scene_t *scene, double held_time);
 
-void mouse_handle_placing (int type, ball_t *cueball, scene_t *scene);
+void mouse_handle_placing (int type, ball_t *cueball, scene_t *scene, const vector_t *area);
 
 void mouse_handle_menu (int type, list_t *box1, list_t *box2);
+
+bool mouse_within(vector_t min, vector_t max);
 
 #endif // #ifndef __MOUSE_H__

@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
+#include <stdbool.h>
 #include "vector.h"
 
 const vector_t VEC_ZERO = {0, 0};
@@ -47,4 +48,12 @@ double vec_magnitude(vector_t v) {
 vector_t vec_normalize(vector_t v) {
     double magnitude = vec_magnitude(v);
     return (vector_t) {v.x / magnitude, v.y / magnitude};
+}
+
+bool vec_within(vector_t v, vector_t min, vector_t max) {
+    if (v.x > min.x && v.x < max.x && v.y > min.y && v.y < max.y)
+    {
+        return true;
+    }
+    return false;
 }
