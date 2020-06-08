@@ -1,5 +1,6 @@
 #include <float.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include "collision.h"
 #include "ball.h"
 #include <assert.h>
@@ -52,7 +53,7 @@ double check_overlap(collision_info_t *collision, list_t *shape1, list_t *shape2
     }
     collision->collided = collided;
     if (collision->collided) {
-        collision->axis = vec_normalize(smallest_axis);
+      collision->axis = vec_normalize(smallest_axis);
     }
     return overlap;
 }
@@ -73,29 +74,34 @@ list_t *get_axes(list_t *shape) {
 }
 
 collision_info_t find_collision(list_t *shape1, list_t *shape2) {
-    collision_info_t *collision = malloc(sizeof(collision_info_t));
-    collision->collided = true;
-    list_t *axes1 = get_axes(shape1);
-    list_t *axes2 = get_axes(shape2);
-    double overlap = check_overlap(collision, shape1, shape2, axes1, DBL_MAX);
-    check_overlap(collision, shape1, shape2, axes2, overlap);
-    list_free(axes1);
-    list_free(axes2);
-    return *collision;
+  collision_info_t *collision = malloc(sizeof(collision_info_t));
+  collision->collided = true;
+  list_t *axes1 = get_axes(shape1);
+  list_t *axes2 = get_axes(shape2);
+  double overlap = check_overlap(collision, shape1, shape2, axes1, DBL_MAX);
+  check_overlap(collision, shape1, shape2, axes2, overlap);
+  list_free(axes1);
+  list_free(axes2);
+  return *collision;
 }
 
 collision_info_t find_collision_balls(body_t *ball1, body_t *ball2) {
-    collision_info_t *collision = malloc(sizeof(collision_info_t));
-    vector_t b1 = body_get_centroid(ball1);
-    vector_t b2 = body_get_centroid(ball2);
-    vector_t axis = vec_subtract(b2, b1);
-    double dist = vec_magnitude(axis);
-    if (dist > (ball_body_get_radius(ball1) + ball_body_get_radius(ball2))) {
-        collision->collided = false;
-    }
-    else {
-        collision->collided = true;
-        collision->axis = vec_normalize(axis);
-    }
-    return *collision;
+  collision_info_t *collision = malloc(sizeof(collision_info_t));
+  vector_t b1 = body_get_centroid(ball1);
+  //printf("Centroid of ball1: (%f, %f)\n", b1.x, b1.y);
+  vector_t b2 = body_get_centroid(ball2);
+  //printf("Centroid of ball2: (%f, %f)\n", b2.x, b2.y);
+  vector_t axis = vec_subtract(b2, b1);
+  double dist = vec_magnitude(axis);
+  //printf("Distance between balls: %f\n", dist);
+  if (dist > (ball_body_get_radius(ball1) + ball_body_get_radius(ball2)))
+  {
+    collision->collided = false;
+  }
+  else {
+    printf("Ball collision!\n");
+    collision->collided = true;
+    collision->axis = vec_normalize(axis);
+  }
+  return *collision;
 }

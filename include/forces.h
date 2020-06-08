@@ -69,6 +69,7 @@ void create_drag(scene_t *scene, double gamma, body_t *body);
  * @param handler a function to call whenever the bodies collide
  * @param aux an auxiliary value to pass to the handler
  * @param freer if non-NULL, a function to call in order to free aux
+ * @param ball_collision determines which collision detection to use
  */
 void create_collision(
     scene_t *scene,
@@ -76,7 +77,8 @@ void create_collision(
     body_t *body2,
     collision_handler_t handler,
     void *aux,
-    free_func_t freer
+    free_func_t freer,
+    bool ball_collision
 );
 
 /**
@@ -107,17 +109,19 @@ void create_destructive_collision(scene_t *scene, body_t *body1, body_t *body2);
  * 0 is a perfectly inelastic collision and 1 is a perfectly elastic collision
  * @param body1 the first body
  * @param body2 the second body
+ * @param ball_collision determines which collision detection to use
  */
 void create_physics_collision(
     scene_t *scene,
     double elasticity,
     body_t *body1,
-    body_t *body2
+    body_t *body2,
+    bool ball_collision
 );
 
 void create_physics_collision_with_removal(scene_t *scene, double elasticity, body_t *body1, body_t *body2, list_t *bodies, double scale);
 
-void create_physics_collision_with_translation(scene_t *scene, double elasticity, body_t *body1, body_t *body2, ball_t *to_move, int ball_spacing);
+void create_physics_collision_with_translation(scene_t *scene, double elasticity, body_t *body1, body_t *body2, ball_t *to_move);
 
 
 /**
