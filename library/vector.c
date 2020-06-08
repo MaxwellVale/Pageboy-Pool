@@ -1,7 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
-#include <stdbool.h>
 #include "vector.h"
 
 const vector_t VEC_ZERO = {0, 0};
