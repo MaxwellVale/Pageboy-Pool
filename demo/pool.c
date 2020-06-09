@@ -253,13 +253,13 @@ void populate_scene(scene_t *scene) {
 bool balls_moving(list_t *balls) {
     for (int i = 0; i < NUM_BALLS; i++) {
         body_t *ball = ball_get_body(list_get(balls, i));
-        printf("ball: %d, vel: %f\n", i, body_get_velocity(ball).x);
+        //printf("ball: %d, vel: %f\n", i, body_get_velocity(ball).x);
         if (body_get_velocity(ball).x != 0.0 || body_get_velocity(ball).y != 0.0) {
-            printf("ball is moving\n");
+            //printf("ball is moving\n");
             return true;
         }
     }
-    printf("ball not moving\n");
+    //printf("ball not moving\n");
     return false;
 }
 

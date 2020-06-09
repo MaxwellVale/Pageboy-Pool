@@ -313,22 +313,22 @@ void sdl_draw_text(const char *text, vector_t coords) {
 void sdl_draw_player_info(player_t *player, vector_t coords)
 {
     const char *name = player_get_name(player);
-    printf("NAME: %s\n", name);
+    //printf("NAME: %s\n", name);
     const char *info = player_get_info(player);
     list_t *sunk = player_get_balls_sunk(player);
     sdl_draw_text(name, coords);
     sdl_draw_text(info, vec_add(coords, (vector_t){0, 35}));
     sdl_draw_text("Balls sunk:", vec_add(coords, (vector_t){0, 70}));
-    printf("Number of balls sunk: %zu\n", list_size(sunk));
+    //printf("Number of balls sunk: %zu\n", list_size(sunk));
     for (size_t i = 0; i < list_size(sunk); i++)
     {
         ball_t *ball = (ball_t *)list_get(sunk, i);
-        printf("Ball #%d\n", ball_get_num(ball));
+        //printf("Ball #%d\n", ball_get_num(ball));
         body_t *body = ball_get_body(ball);
         double radius = ball_get_radius(ball);
         // add spacing as an argument to function
         double x_addition = i * (2.0 * radius + 3);
-        printf("x_addition: %f\n", x_addition);
+        //printf("x_addition: %f\n", x_addition);
         body_set_velocity(body, (vector_t){0, 0});
         body_reset_impulse(body);
         body_set_centroid(body, vec_add(coords, (vector_t){x_addition + 10, 127}));

@@ -166,7 +166,9 @@ void collision(void *aux)
 {
     force_bodies_t *fb = aux;
     body_t *b1 = list_get(fb->bodies, 0);
+    double v1 = vec_magnitude(body_get_velocity(b1));
     body_t *b2 = list_get(fb->bodies, 1);
+    double v2 = vec_magnitude(body_get_velocity(b2));
     list_t *s1 = body_get_shape(b1);
     list_t *s2 = body_get_shape(b2);
     //if the two bodies collide, call the collision handler
@@ -177,12 +179,12 @@ void collision(void *aux)
     else {
         col = find_collision(s1, s2);
     }
-    if (col.collided && !(fb->collided))
+    if (col.collided && !(fb->collided) &&  (v1 != 0 || v2 != 0))
     {
         ((collision_handler_t)fb->handler)(b1, b2, col.axis, fb->aux);
         fb->collided = 1;
     }
-    else
+    else if (!col.collided)
     {
         fb->collided = 0;
     }
@@ -254,9 +256,9 @@ void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux)
     double impulse = mass_correction * (1 + elasticity) * (ub - ua);
     body_add_impulse(body1, vec_multiply(cv->scale + impulse, axis));
     body_add_impulse(body2, vec_multiply(-1 * (cv->scale + impulse), axis));
-    printf("impulse:%f\n", impulse);
-    printf("ub: %f, ua: %f\n", ub, ua);
-    printf("mass correction: %f\n", mass_correction);
+    //printf("impulse:%f\n", impulse);
+    //printf("ub: %f, ua: %f\n", ub, ua);
+    //printf("mass correction: %f\n", mass_correction);
 
     if (bodies_for_removal != NULL)
     {
