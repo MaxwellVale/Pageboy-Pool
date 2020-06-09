@@ -157,11 +157,7 @@ bool sdl_is_done(scene_t *scene) {
             case SDL_QUIT:
                 free(event);
                 return true;
-            case SDL_KEYDOWN:
-            case SDL_KEYUP:
-                // Skip the keypress if no handler is configured
-                // or an unrecognized key was pressed
-
+            case SDL_KEYDOWN: {
                 if (key_handler == NULL) break;
                 char key = get_keycode(event->key.keysym.sym);
                 if (key == '\0') break;
@@ -175,6 +171,22 @@ bool sdl_is_done(scene_t *scene) {
                 double held_time = (timestamp - key_start_timestamp) / MS_PER_S;
                 key_handler(key, type, held_time, scene);
                 break;
+            }
+            case SDL_KEYUP: {
+                // Skip the keypress if no handler is configured
+                // or an unrecognized key was pressed
+
+                if (key_handler == NULL) break;
+                char key = get_keycode(event->key.keysym.sym);
+                if (key == '\0') break;
+
+                uint32_t timestamp = event->key.timestamp;
+                key_event_type_t type =
+                    event->type == SDL_KEYDOWN ? KEY_PRESSED : KEY_RELEASED;
+                double held_time = (timestamp - key_start_timestamp) / MS_PER_S;
+                key_handler(key, type, held_time, scene);
+                break;
+            }
             case SDL_MOUSEMOTION:
                 mouse_handler(SDL_MOUSEMOTION, scene, 0.0);
                 break;

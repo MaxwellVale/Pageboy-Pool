@@ -26,8 +26,9 @@ const int BOX_HEIGHT = BOX_WIDTH / 3;
 //const int BALL_RADIUS = BOX_HEIGHT / 2;
 const int CUE_WIDTH = 10;
 const int CUE_HEIGHT = 300;
-//171
 const int CUE_MASS = 1000;
+const double DISTANCE = 4;
+const double VEL_SCALAR = 100;
 const int BOX_VERTICES = 4;
 const double BOX_MASS = INFINITY;
 const int BALL_INDEX = 12;
@@ -350,6 +351,31 @@ void on_mouse(int type, void *scene, double held_time) {
     }
 }
 
+void on_key(char key, key_event_type_t type, double held_time, scene_t *scene) {
+    if (scene_get_state(scene) == 2) {
+        body_t *cue = scene_get_body(scene, scene_bodies(scene)-1);
+        if (type == KEY_PRESSED && key == SPACE) {
+
+            double angle = body_get_angle(cue);
+
+            double dx = DISTANCE * (cos(angle));
+            double dy = DISTANCE * (sin(angle));
+
+            (held_time > 2.0) ? body_translate(cue, (vector_t){0.0, 0.0}) : body_translate(cue, (vector_t){dx, dy});
+        }
+        else if (type == KEY_RELEASED && key == SPACE) {
+            printf("held time: %f\n", held_time);
+            double angle = body_get_angle(cue);
+            double dx = -1 * VEL_SCALAR * held_time * (cos(angle));
+            double dy = -1 * VEL_SCALAR * held_time * (sin(angle));
+
+            body_set_velocity(cue, (vector_t){dx,dy});
+            scene_set_state(scene, 3);
+
+        }
+    }
+}
+
 int main() {
     srand(time(0));
     // initialize sdl demo
@@ -358,6 +384,7 @@ int main() {
     assert(event != NULL);
 
     sdl_on_mouse((mouse_handler_t)on_mouse);
+    sdl_on_key((key_handler_t)on_key);
 
     // initialize scene and components
     scene_t *scene = scene_init();

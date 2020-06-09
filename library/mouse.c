@@ -7,8 +7,7 @@
 #include "mouse.h"
 #include "ball.h"
 
-const double DISTANCE = 50;
-const double VEL_SCALAR = 100;
+
 
 void mouse_handle_firing(int type, body_t *cue, ball_t *cueball, scene_t *scene, double held_time) {
     // if mouse moving, rotate cue appropriately
@@ -28,33 +27,12 @@ void mouse_handle_firing(int type, body_t *cue, ball_t *cueball, scene_t *scene,
             angle = M_PI-angle;
         }
 
-        //else if (x < body_get_centroid(ball_get_body(cueball)).x) {
         angle += M_PI;
-        //}
 
         body_set_rotation_about_point(cue, angle, body_get_centroid(ball_get_body(cueball)));
     }
-    // if mouse pressed, move cue back
-    if (type == SDL_MOUSEBUTTONDOWN) {
-        double angle = body_get_angle(cue);
-
-        double dx = DISTANCE * (cos(angle));
-        double dy = DISTANCE * (sin(angle));
-
-        body_translate(cue, (vector_t){dx, dy});
-    }
-    // if mouse released, move cue with velocity
-    else if (type == SDL_MOUSEBUTTONUP) {
-        double angle = body_get_angle(cue);
-        double dx = -1 * VEL_SCALAR * held_time * (cos(angle));
-        double dy = -1 * VEL_SCALAR * held_time * (sin(angle));
-
-        body_set_velocity(cue, (vector_t){dx,dy});
-        scene_set_state(scene, 3);
-    }
-
 }
- // 
+ 
 bool mouse_within(vector_t min, vector_t max) {
     int x, y;
     SDL_GetMouseState(&x, &y);
