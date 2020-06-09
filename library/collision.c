@@ -99,7 +99,7 @@ collision_info_t find_collision_balls(body_t *ball1, body_t *ball2) {
     collision->collided = false;
   }
   else {
-    printf("Ball collision!\n");
+    //printf("Ball collision!\n");
     collision->collided = true;
     collision->axis = vec_normalize(axis);
   }

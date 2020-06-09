@@ -56,39 +56,30 @@ void mouse_handle_placing (int type, ball_t *cueball, scene_t *scene, const vect
         vector_t max = vec_subtract(area[1], (vector_t){0, radius});
         vector_t centroid = body_get_centroid(ball_get_body(cueball));
         if (mouse_within(min, max) && vec_within(centroid, min, max)) {
-            // maybe change the arguments to take in the min and max vector
-            printf("set state\n");
+            //printf("set state\n");
             scene_set_state(scene, 2);
         }
     }
 }
 
-bool mouse_handle_button(int type, list_t *box) {
+bool mouse_handle_button(int type, const vector_t *box) {
     if(type == SDL_MOUSEBUTTONDOWN) {
         //Get mouse position
-        int x, y;
-        SDL_GetMouseState(&x, &y);
-        //Check if mouse is in button
-        bool inside = true;
-
-        double left = ((vector_t*)list_get(box, 0))[0].x;
-        double right = ((vector_t*)list_get(box, 1))[0].x;
-        double top = ((vector_t*)list_get(box, 0))[0].y;
-        double bottom = ((vector_t*)list_get(box, 2))[0].y;
-
-        if ((double)x < left || (double)x > right|| (double)y < bottom || (double)y > top) {
-           inside = false;
-        }
-        return inside;
+        return mouse_within(box[0], box[1]);
     }
     return false;
 }
 
-void mouse_handle_menu (int type, list_t *box1, list_t *box2) {
+void mouse_handle_menu (int type, scene_t *scene, const vector_t *box1, const vector_t *box2) {
+    // right now both buttons go to multiplayer
     if (mouse_handle_button(type, box1)) {
         //go to game type singleplayer
+        scene_set_state(scene, 1);
+        printf("Button 1 clicked!\n");
     }
-    if (mouse_handle_button(type, box2)) {
+    else if (mouse_handle_button(type, box2)) {
         //go to game type multiplayer
+        scene_set_state(scene, 1);
+        printf("Button 2 clicked!\n");
     }
 }

@@ -195,7 +195,7 @@ bool sdl_is_done(scene_t *scene) {
                 uint32_t timestamp = event->button.timestamp;
 
                 double held_time = (timestamp - mouse_down_start_timestamp) / MS_PER_S;
-                printf("mouse case up\n");
+                //printf("mouse case up\n");
                 mouse_down_start_timestamp = 0;
                 mouse_handler(SDL_MOUSEBUTTONUP, scene, held_time);
                 break;
@@ -208,7 +208,7 @@ bool sdl_is_done(scene_t *scene) {
                 if (mouse_down_start_timestamp == 0) {
                     mouse_down_start_timestamp = timestamp;
                 }
-                printf("mouse case down\n");
+                //printf("mouse case down\n");
                 mouse_handler(SDL_MOUSEBUTTONDOWN, scene, held_time);
                 break;
             }
@@ -369,51 +369,51 @@ void sdl_render_scene(scene_t *scene) {
     sdl_clear();
     size_t body_count = scene_bodies(scene);
     //draw background based on game state
-    if (scene_get_state(scene) != MENU) {
-        sdl_draw_image("./assets/game_background.png", get_window_center());
-    }
-    else {
+    if (scene_get_state(scene) == MENU) {
         sdl_draw_image("./assets/menu_background.png", get_window_center());
     }
-    //draw balls
-    vector_t cue_center;
-    for (size_t i = 0; i < 16; i++) {
-        body_t *body = ball_get_body(list_get(scene_get_balls(scene), i));
-        vector_t centroid = body_get_centroid(body);
-        if (i == 0) {
-            cue_center = centroid;
+    else {
+        sdl_draw_image("./assets/game_background.png", get_window_center());
+        //draw balls
+        vector_t cue_center;
+        for (size_t i = 0; i < 16; i++) {
+            body_t *body = ball_get_body(list_get(scene_get_balls(scene), i));
+            vector_t centroid = body_get_centroid(body);
+            if (i == 0) {
+                cue_center = centroid;
+            }
+            char *info = (char *)body_get_info(body);
+            sdl_draw_image(info, centroid);
         }
-        char *info = (char *)body_get_info(body);
-        sdl_draw_image(info, centroid);
+        //draw non-ball objects as either polygons or images based on body info
+        for (size_t i = 0; i < body_count; i++) {
+            body_t *body = scene_get_body(scene, i);
+            char *info = (char *)body_get_info(body);
+            if (info == NULL) {
+                /*list_t *shape = body_get_shape(body);
+                sdl_draw_polygon(shape, body_get_color(body));
+                list_free(shape);*/
+            }
+            else if (strcmp(info, "./assets/cue.png") == 0) {
+                char *filename = (char *) body_get_info(body);
+                vector_t coords = body_get_centroid(body);
+                sdl_draw_cue(filename, coords, body_get_angle(body), cue_center);
+            }
+            else if (strcmp(info, "test") != 0) {
+                char *filename = (char *) body_get_info(body);
+                vector_t coords = body_get_centroid(body);
+                sdl_draw_image(filename, coords);
+            }
+        }
+        int turn = scene_get_turn(scene);
+        int players = list_size(scene_get_players(scene));
+        //render player 1 text
+        sdl_draw_player_info(scene_get_player(scene, turn), (vector_t) {42, 69 - 2});
+        //render player 2 text
+        int turn2 = (turn + 1) % players;
+        sdl_draw_player_info(scene_get_player(scene, turn2), (vector_t) {42, 275});
+        //clear textures and surfaces
     }
-    //draw non-ball objects as either polygons or images based on body info
-    for (size_t i = 0; i < body_count; i++) {
-        body_t *body = scene_get_body(scene, i);
-        char *info = (char *)body_get_info(body);
-        if (info == NULL) {
-            /*list_t *shape = body_get_shape(body);
-            sdl_draw_polygon(shape, body_get_color(body));
-            list_free(shape);*/
-        }
-        else if (strcmp(info, "./assets/cue.png") == 0) {
-            char *filename = (char *) body_get_info(body);
-            vector_t coords = body_get_centroid(body);
-            sdl_draw_cue(filename, coords, body_get_angle(body), cue_center);
-        }
-        else if (strcmp(info, "test") != 0) {
-            char *filename = (char *) body_get_info(body);
-            vector_t coords = body_get_centroid(body);
-            sdl_draw_image(filename, coords);
-        }
-    }
-    int turn = scene_get_turn(scene);
-    int players = list_size(scene_get_players(scene));
-    //render player 1 text
-    sdl_draw_player_info(scene_get_player(scene, turn), (vector_t) {42, 69 - 2});
-    //render player 2 text
-    int turn2 = (turn + 1) % players;
-    sdl_draw_player_info(scene_get_player(scene, turn2), (vector_t) {42, 275});
-    //clear textures and surfaces
     sdl_clear_images();
     sdl_show();
 }

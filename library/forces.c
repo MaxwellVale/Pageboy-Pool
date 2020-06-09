@@ -179,10 +179,12 @@ void collision(void *aux)
     else {
         col = find_collision(s1, s2);
     }
-    if (col.collided && !(fb->collided) &&  (v1 != 0 || v2 != 0))
+    if (col.collided && !(fb->collided))
     {
         ((collision_handler_t)fb->handler)(b1, b2, col.axis, fb->aux);
-        fb->collided = 1;
+        if ((v1 != 0 || v2 != 0)) {
+            fb->collided = 1;
+        }
     }
     else if (!col.collided)
     {
@@ -223,15 +225,15 @@ void create_destructive_collision(scene_t *scene, body_t *body1, body_t *body2)
 
 void physics_collision(body_t *body1, body_t *body2, vector_t axis, void *aux)
 {
-    printf("collision\n");
+    //printf("collision\n");
     collision_values_t *cv = aux;
     double elasticity = cv->elasticity;
     list_t *bodies_for_removal = cv->to_remove;
     ball_t *ball = (ball_t *)cv->to_move;
     scene_t *scene = cv->scene;
 
-    printf("vel1: %f\n", vec_magnitude(body_get_velocity(body1)));
-    printf("vel2: %f\n", vec_magnitude(body_get_velocity(body2)));
+    //printf("vel1: %f\n", vec_magnitude(body_get_velocity(body1)));
+    //printf("vel2: %f\n", vec_magnitude(body_get_velocity(body2)));
 
     double ua = vec_dot(body_get_velocity(body1), axis);
     double ub = vec_dot(body_get_velocity(body2), axis);
