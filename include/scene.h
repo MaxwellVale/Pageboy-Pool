@@ -10,7 +10,8 @@ enum gamestate {
     PLACING = 1,
     FIRING = 2,
     SETTLING = 3,
-    GAME_OVER = 4
+    GAME_OVER_1 = 4,
+    GAME_OVER_2 = 5
 };
 
 /**

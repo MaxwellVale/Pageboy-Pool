@@ -241,7 +241,6 @@ void populate_scene(scene_t *scene) {
     player_t *player2 = player_init("stripe", PLAYER_2_BALL_RACK, "Player2");
     scene_add_player(scene, player1);
     scene_add_player(scene, player2);
-    //list_t *points = generate_box_points((vector_t){BOX_WIDTH, BOX_HEIGHT});
     //add ball
     vector_t cue_ball_start_coords = {400,250};
     scene_add_balls(scene, cue_ball_start_coords, FIRST_BALL_COORDS);
@@ -253,59 +252,37 @@ void populate_scene(scene_t *scene) {
 bool balls_moving(list_t *balls) {
     for (int i = 0; i < NUM_BALLS; i++) {
         body_t *ball = ball_get_body(list_get(balls, i));
-        //printf("ball: %d, vel: %f\n", i, body_get_velocity(ball).x);
         if (body_get_velocity(ball).x != 0.0 || body_get_velocity(ball).y != 0.0) {
-            //printf("ball is moving\n");
             return true;
         }
     }
-    //printf("ball not moving\n");
     return false;
 }
 
 void update_game_state(scene_t *scene) {
-    printf("---------- state %d\n", scene_get_state(scene));
     list_t *balls = scene_get_balls(scene);
-    // menu
-    // if (scene_get_state(scene) == 0) {
-
-    //     scene_set_state(scene, 2);
-    // }
     // firing
     if (scene_get_state(scene) == 2) {
-        // add cue again to scene
-        // maybe check if the last ball in the list is the cue?
-        //printf("inside scene state 2\n");
-
         bool moving = balls_moving(balls);
         if (!moving && scene_bodies(scene) == 28) {
             //printf("inside moving!\n");
             scene_add_cue(scene, (rgb_color_t) {0,0,0});
         }
-        // if (moving) {
-        //     scene_set_state(scene, 3);
-        // }
     }
     // settling
     else if (scene_get_state(scene) == 3) {
-        //printf("inside scene state 3\n");
-        bool moving = balls_moving(balls);
-        //printf("%d\n", moving);
         if (!balls_moving(balls) && scene_bodies(scene) == 28) {
             player_t *curr_player = scene_get_player(scene, scene_get_turn(scene));
             list_t *num_sunk = player_get_balls_sunk(curr_player);
             // if foul (hit no balls or hit cue ball)
             if (player_get_turn_state(curr_player) == 1) {
-                //printf("first if statement\n");
                 // Player loses turn and opponent is able to place cue
-                player_set_turn_state(curr_player, 0);
                 player_set_turn_state(curr_player, 0);
                 scene_switch_turn(scene);
                 scene_set_state(scene, 1);
             }
             // if ball not sunk or sunk other player's ball
             else if (player_get_turn_state(curr_player) == 0) {
-                //printf("second if statement\n");
                 scene_switch_turn(scene);
                 scene_set_state(scene, 2);
             }
@@ -315,21 +292,25 @@ void update_game_state(scene_t *scene) {
             }
             //eight ball sunk
             else if (player_get_turn_state(curr_player) == 3) {
-                //printf("third if statement\n");
                 if (list_size(num_sunk) == 8) {
-                    //player wins
+                    if (strcmp(player_get_name(curr_player), "Player1") == 0) {
+                        scene_set_state(scene, 4);
+                    }
+                    else {
+                        scene_set_state(scene, 5);
+                    }
                 }
                 else {
-                    //player loses
+                    if (strcmp(player_get_name(curr_player), "Player1") == 0) {
+                        scene_set_state(scene, 5);
+                    }
+                    else {
+                        scene_set_state(scene, 4);
+                    }
                 }
-                scene_set_state(scene, 4);
             }
         }
 
-    }
-    // game over
-    else if (scene_get_state(scene) == 4) {
-        scene_set_state(scene, 0);
     }
 }
 
@@ -340,11 +321,9 @@ void on_mouse(int type, void *scene, double held_time) {
         mouse_handle_menu(type, (scene_t *)scene, MENU_BUTTON_1, MENU_BUTTON_2);
     }
     else if (game_state == 1) {
-        //printf("on_mouse\n");
         mouse_handle_placing(type, (ball_t *)list_get(scene_get_balls(scene), 0), scene, KITCHEN);
     }
     else if (game_state == 2) {
-        //printf("number of balls!!! %zu\n", scene_bodies(scene));
         if (scene_bodies(scene) == 29) {
             mouse_handle_firing(type, scene_get_body(scene, scene_bodies(scene)-1), (ball_t *)list_get(scene_get_balls(scene), 0), scene, held_time);
         }
@@ -389,8 +368,6 @@ int main() {
     // initialize scene and components
     scene_t *scene = scene_init();
     assert(scene != NULL);
-    // For now, the game will start at PLACING state (1)
-    // Will update to start at MENU state (0)
     scene_set_state(scene, 0);
     populate_scene(scene);
     while (!sdl_is_done(scene)) {

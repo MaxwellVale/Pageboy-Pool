@@ -372,6 +372,12 @@ void sdl_render_scene(scene_t *scene) {
     if (scene_get_state(scene) == MENU) {
         sdl_draw_image("./assets/menu_background.png", get_window_center());
     }
+    else if (scene_get_state(scene) == 4) {
+        sdl_draw_image("./assets/game_over_1.png", get_window_center());
+    }
+    else if (scene_get_state(scene) == 5) {
+        sdl_draw_image("./assets/game_over_2.png", get_window_center());
+    }
     else {
         sdl_draw_image("./assets/game_background.png", get_window_center());
         //draw balls

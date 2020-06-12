@@ -74,6 +74,10 @@ player_t *scene_get_player(scene_t *scene, int index) {
 
 void scene_switch_turn (scene_t *scene) {
     scene->turn = (scene->turn + 1) % list_size(scene->players);
+    player_t *player_1 = scene_get_player(scene, 0);
+    player_set_turn_state(player_1, 0);
+    player_t *player_2 = scene_get_player(scene, 1);
+    player_set_turn_state(player_2, 0);
 }
 
 list_t *scene_get_balls (scene_t *scene) {
